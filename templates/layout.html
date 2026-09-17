@@ -1,0 +1,66 @@
+{{define "layout.html"}}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{.Title}}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div id="topbar">
+        <div id="topbar-left">
+            {{if .LoggedIn}}
+            <span>You have: {{.Coins}} pc</span>
+            {{end}}
+        </div>
+        <div id="topbar-right">
+            {{if .LoggedIn}}
+            <span class="account-box">{{.Username}}</span>
+            {{else}}
+            <a href="/login" class="account-box">Login</a>
+            <a href="/register" class="account-box">Register</a>
+            {{end}}
+        </div>
+    </div>
+
+    <div id="page">
+        <div id="box">
+
+            <div id="sidebar">
+                <form action="/search" method="get">
+                    <input type="text" name="user" placeholder="search user">
+                </form>
+                <hr class="sidebar-hr">
+                <nav id="sidebar-nav">
+                    <a href="/market">Market</a>
+                    <a href="/trade">Trade</a>
+                    <a href="/daily-shop">Daily Shop</a>
+                </nav>
+            </div>
+
+            <div id="main">
+                <div id="logo-row">
+                    <img src="/resources/togepi.png" alt="Togepi" id="logo-togepi">
+                    <img src="/resources/pokelobby.png" alt="PokeLobby" id="logo-wordmark">
+                    <img src="/resources/pikachu.png" alt="Pikachu" id="logo-pikachu">
+                </div>
+
+                {{block "content" .}}{{end}}
+
+                <hr class="footer-hr">
+                <div id="footer">
+                    <a href="https://github.com/" target="_blank">GitHub</a>
+                    <a href="https://www.linkedin.com/" target="_blank">Linkedin</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+</html>
+{{end}}
