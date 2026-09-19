@@ -29,17 +29,15 @@
     <div id="page">
         <div id="box">
 
+            {{block "sidebar" .}}
             <div id="sidebar">
-                <form action="/search" method="get">
+                <form action="/profile" method="get">
                     <input type="text" name="user" placeholder="search user">
                 </form>
                 <hr class="sidebar-hr">
-                <nav id="sidebar-nav">
-                    <a href="/market">Market</a>
-                    <a href="/trade">Trade</a>
-                    <a href="/daily-shop">Daily Shop</a>
-                </nav>
+                {{template "site-nav" .}}
             </div>
+            {{end}}
 
             <div id="main">
                 <div id="logo-row">
@@ -52,15 +50,25 @@
 
                 <hr class="footer-hr">
                 <div id="footer">
-                    <a href="https://github.com/Okeraam" target="_blank">GitHub</a>
-                    <a href="https://www.linkedin.com/in/marko-cabrales-b1b307385/" target="_blank">Linkedin</a>
+                    <a href="https://github.com/" target="_blank">GitHub</a>
+                    <a href="https://www.linkedin.com/" target="_blank">Linkedin</a>
                 </div>
             </div>
 
         </div>
     </div>
 
+    {{block "scripts" .}}{{end}}
+
 </body>
 
 </html>
+{{end}}
+
+{{define "site-nav"}}
+<nav id="sidebar-nav">
+    <a href="/market">Market</a>
+    <a href="/trade">Trade</a>
+    <a href="/daily-shop">Daily Shop</a>
+</nav>
 {{end}}

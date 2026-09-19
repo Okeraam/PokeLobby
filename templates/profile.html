@@ -1,0 +1,49 @@
+{{define "sidebar"}}
+<div id="sidebar">
+    <div id="profile-photo">
+        {{if .ProfilePhotoURL}}
+        <img src="{{.ProfilePhotoURL}}" alt="{{.ProfileUsername}}">
+        {{else}}
+        <span>profile photo</span>
+        {{end}}
+    </div>
+    <p id="profile-username">{{.ProfileUsername}}</p>
+    <hr class="sidebar-hr">
+    {{template "site-nav" .}}
+</div>
+{{end}}
+
+{{define "content"}}
+<div id="pokemon-box">
+    {{range .Box}}
+    <div class="box-slot" tabindex="0" role="button" data-pid="{{.PID}}" data-name="{{.Name}}"
+        data-price="{{.BasePrice}}" data-shiny="{{.Shiny}}" data-sprite="{{.SpriteURL}}"
+        onclick="pokelobbySelectPokemon(this)" onkeydown="if(event.key==='Enter'){pokelobbySelectPokemon(this)}">
+        {{if .SpriteURL}}
+        <img src="{{.SpriteURL}}" alt="{{.Name}}">
+        {{else}}
+        <span class="sprite-placeholder" aria-hidden="true"></span>
+        {{end}}
+    </div>
+    {{end}}
+</div>
+
+<div id="pokemon-detail">
+    <div id="detail-empty">
+        <p>Selecciona un Pok&eacute;mon de la caja para ver sus datos.</p>
+    </div>
+    <div id="detail-filled" class="hidden">
+        <div id="detail-sprite"></div>
+        <div id="detail-text">
+            <p id="detail-name">Name:</p>
+            <p id="detail-pid">PID:</p>
+            <p id="detail-price">Base price:</p>
+            <p id="detail-shiny">Shiny:</p>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/pokemon-box.js"></script>
+{{end}}

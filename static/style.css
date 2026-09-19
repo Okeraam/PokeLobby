@@ -52,6 +52,8 @@ hr {
     gap: 10px;
 }
 
+/* Login / Register / Username se muestran como una "caja" tipo boton
+   con relieve 3D, igual que un boton clasico de Windows 95/98 */
 .account-box {
     background-color: #DDDDDD;
     color: #000000;
@@ -199,5 +201,146 @@ hr {
 #footer {
     display: flex;
     gap: 20px;
+    font-size: 15px;
+}
+
+/* ---------- Sidebar de perfil (foto + username + nav) ---------- */
+
+#profile-photo {
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: #BBBBBB;
+    border: 2px inset #999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 14px;
+    padding: 10px;
+    overflow: hidden;
+}
+
+#profile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#profile-username {
+    font-weight: bold;
+    font-size: 16px;
+    margin: 8px 0 0 0;
+}
+
+/* ---------- Caja de pokemon (estilo PC box) ---------- */
+
+#pokemon-box {
+    max-width: 480px;
+    margin: 0 0 20px 0;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    border: 8px ridge #8D6E46;
+    background-color: #7CB342;
+    background-image: url('/resources/box.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.box-slot {
+    aspect-ratio: 1;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid #4F3820;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.box-slot:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+.box-slot:focus {
+    outline: 2px solid #FFDD00;
+}
+
+.box-slot.selected {
+    background-color: rgba(255, 255, 255, 0.55);
+    outline: 3px solid #FFDD00;
+}
+
+.box-slot img {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Placeholder tipo Pokebola: se usa mientras no hay un sprite real
+   (los sprites llegaran despues desde una API externa) */
+.sprite-placeholder {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #000000;
+    background:
+        radial-gradient(circle at center, #FFFFFF 0 15%, #000000 15% 20%, transparent 20%),
+        linear-gradient(to bottom, #EE1515 0 48%, #000000 48% 52%, #FFFFFF 52% 100%);
+}
+
+/* ---------- Panel de detalle del pokemon seleccionado ---------- */
+
+#pokemon-detail {
+    max-width: 480px;
+    min-height: 100px;
+    background-color: #DDDDDD;
+    border: 2px groove #999999;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+}
+
+#detail-empty p {
+    margin: 0;
+    font-style: italic;
+    color: #555555;
+}
+
+#detail-filled {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#detail-sprite {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    background-color: #FFFFFF;
+    border: 2px inset #999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#detail-sprite img {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+#detail-sprite .sprite-placeholder {
+    width: 60px;
+    height: 60px;
+}
+
+#detail-text p {
+    margin: 2px 0;
     font-size: 15px;
 }
