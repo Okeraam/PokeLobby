@@ -6,11 +6,22 @@ import (
 	"net/http"
 )
 
+type PokeBox struct {
+	PID       int
+	Name      string
+	BasePrice int
+	Shiny     bool
+	SpriteUrl string
+}
+
 type PageData struct {
-	Title    string
-	LoggedIn bool
-	Username string
-	Coins    int
+	Title           string
+	LoggedIn        bool
+	Username        string
+	Coins           int
+	ProfileUsername string
+	ProfilePhotoURL string
+	Box             []PokeBox
 }
 
 var templates *template.Template
