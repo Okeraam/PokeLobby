@@ -15,13 +15,45 @@ type PokeBox struct {
 }
 
 type PageData struct {
-	Title           string
-	LoggedIn        bool
-	Username        string
-	Coins           int
+	Title    string
+	LoggedIn bool
+	Username string
+	Coins    int
+
+	// estos son para profile
 	ProfileUsername string
 	ProfilePhotoURL string
 	Box             []PokeBox
+
+	// estons para market
+	Listings       []MarketListing
+	FilterName     string
+	FilterMinPrice string
+	FilterMaxPrice string
+	FilterShiny    string
+
+	Trades            []TradeListing
+	TradeFilterName   string
+	TradeFilterWanted string
+	TradeFilterShiny  string
+}
+
+type MarketListing struct {
+	PID       int
+	Name      string
+	Price     int
+	Owner     string
+	Shiny     bool
+	SpriteURL string
+}
+
+type TradeListing struct {
+	PID       int
+	Name      string
+	Wanted    string
+	Owner     string
+	Shiny     bool
+	SpriteURL string
 }
 
 var templates = map[string]*template.Template{}
@@ -29,6 +61,8 @@ var templates = map[string]*template.Template{}
 var pageFiles = []string{
 	"index.html",
 	"profile.html",
+	"market.html",
+	"trade.html",
 }
 
 func init() {
@@ -98,6 +132,52 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 	render(w, "profile.html", data)
 }
 
+func marketHandler(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+
+	listings := []MarketListing{
+		{PID: 52, Name: "Bulbasaur", Price: 100, Owner: "user123", Shiny: false, SpriteURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"},
+		{PID: 52, Name: "Bulbasaur", Price: 100, Owner: "user123", Shiny: false, SpriteURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"},
+	}
+
+	data := PageData{
+		Title:    "PokeLobby - Market",
+		LoggedIn: true,
+		Username: "Username",
+		Coins:    500,
+
+		Listings:       listings,
+		FilterName:     q.Get("pokemon"),
+		FilterMinPrice: q.Get("min_price"),
+		FilterMaxPrice: q.Get("max_price"),
+		FilterShiny:    q.Get("shiny"),
+	}
+
+	render(w, "market.html", data)
+}
+
+func tradeHandler(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+
+	trades := []TradeListing{
+		{PID: 52, Name: "Bulbasaur", Wanted: "Charmander", Owner: "user123", Shiny: false, SpriteURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"},
+		{PID: 52, Name: "Bulbasaur", Wanted: "Charmander", Owner: "user123", Shiny: false, SpriteURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"},
+	}
+
+	data := PageData{
+		Title:    "PokeLobby - Market",
+		LoggedIn: true,
+		Username: "Username",
+		Coins:    500,
+
+		Trades:            trades,
+		TradeFilterName:   q.Get("pokemon"),
+		TradeFilterWanted: q.Get("wanted"),
+		TradeFilterShiny:  q.Get("shiny"),
+	}
+	render(w, "trade.html", data)
+}
+
 func main() {
 	mux := http.NewServeMux()
 
@@ -109,6 +189,8 @@ func main() {
 
 	mux.HandleFunc("/", indexHandler)
 	mux.HandleFunc("/profile", profileHandler)
+	mux.HandleFunc("/market", marketHandler)
+	mux.HandleFunc("/trade", tradeHandler)
 
 	log.Println("PokeLobby corriendo en http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))

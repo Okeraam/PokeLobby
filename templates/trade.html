@@ -1,0 +1,54 @@
+{{/*
+Pagina de Trade: ofertas de intercambio (pokemon a cambio de otro
+pokemon, sin precio). Usa el sidebar por defecto del layout.
+*/}}
+
+{{define "content"}}
+<div id="market-filters">
+    <form action="/trade" method="get" id="trade-filter-form">
+        <div class="filter-row">
+            <input type="text" name="pokemon" placeholder="Pok&eacute;mon" value="{{.TradeFilterName}}">
+            <input type="text" name="wanted" placeholder="Wanted" value="{{.TradeFilterWanted}}">
+            <select name="shiny">
+                <option value="" {{if eq .TradeFilterShiny "" }}selected{{end}}>Shiny</option>
+                <option value="yes" {{if eq .TradeFilterShiny "yes" }}selected{{end}}>Yes</option>
+                <option value="no" {{if eq .TradeFilterShiny "no" }}selected{{end}}>No</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+<div id="market-listings">
+    {{range .Trades}}
+    <div class="listing-card">
+        <div class="listing-sprite">
+            {{if .SpriteURL}}
+            <img src="{{.SpriteURL}}" alt="{{.Name}}">
+            {{else}}
+            <span class="sprite-placeholder" aria-hidden="true"></span>
+            {{end}}
+        </div>
+        <div class="listing-info">
+            <p>Name: {{.Name}}</p>
+            <p>PID: {{.PID}}</p>
+            <p>Wanted: {{.Wanted}}</p>
+            <p>Owner: <a href="/profile?user={{.Owner}}">{{.Owner}}</a></p>
+        </div>
+        <div class="listing-action">
+            <form action="/trade-offer" method="post">
+                <input type="hidden" name="pid" value="{{.PID}}">
+                <button type="submit" class="buy-button">Trade</button>
+            </form>
+        </div>
+    </div>
+    {{end}}
+
+    {{if not .Trades}}
+    <p id="market-empty">No hay Pok&eacute;mon en trade en este momento.</p>
+    {{end}}
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/trade.js"></script>
+{{end}}

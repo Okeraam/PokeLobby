@@ -1,0 +1,52 @@
+{{define "content"}}
+<div id="market-filters">
+    <form action="/market" method="get" id="market-filter-form">
+        <div class="filter-row">
+            <input type="text" name="pokemon" placeholder="Pok&eacute;mon" value="{{.FilterName}}">
+            <input type="number" name="min_price" placeholder="min price" value="{{.FilterMinPrice}}">
+            <input type="number" name="max_price" placeholder="max price" value="{{.FilterMaxPrice}}">
+        </div>
+        <div class="filter-row">
+            <select name="shiny">
+                <option value="" {{if eq .FilterShiny "" }}selected{{end}}>Shiny</option>
+                <option value="yes" {{if eq .FilterShiny "yes" }}selected{{end}}>Yes</option>
+                <option value="no" {{if eq .FilterShiny "no" }}selected{{end}}>No</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+<div id="market-listings">
+    {{range .Listings}}
+    <div class="listing-card">
+        <div class="listing-sprite">
+            {{if .SpriteURL}}
+            <img src="{{.SpriteURL}}" alt="{{.Name}}">
+            {{else}}
+            <span class="sprite-placeholder" aria-hidden="true"></span>
+            {{end}}
+        </div>
+        <div class="listing-info">
+            <p>Name: {{.Name}}</p>
+            <p>PID: {{.PID}}</p>
+            <p>Price: {{.Price}}</p>
+            <p>Owner: <a href="/profile?user={{.Owner}}">{{.Owner}}</a></p>
+        </div>
+        <div class="listing-action">
+            <form action="/buy" method="post">
+                <input type="hidden" name="pid" value="{{.PID}}">
+                <button type="submit" class="buy-button">Buy</button>
+            </form>
+        </div>
+    </div>
+    {{end}}
+
+    {{if not .Listings}}
+    <p id="market-empty">No hay Pok&eacute;mon a la venta en este momento.</p>
+    {{end}}
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/market.js"></script>
+{{end}}
