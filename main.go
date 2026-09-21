@@ -36,6 +36,9 @@ type PageData struct {
 	TradeFilterName   string
 	TradeFilterWanted string
 	TradeFilterShiny  string
+
+	//pues pa la deili chop gg
+	DailyShop []PokeBox
 }
 
 type MarketListing struct {
@@ -63,6 +66,7 @@ var pageFiles = []string{
 	"profile.html",
 	"market.html",
 	"trade.html",
+	"dailyshop.html",
 }
 
 func init() {
@@ -116,8 +120,8 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 			PID:       52 + i,
 			Name:      "Bulbasaur",
 			BasePrice: 100,
-			Shiny:     i%7 == 0, // solo de ejemplo
-			SpriteURL: "",       // vendra de la api de los sprites luego
+			Shiny:     i%7 == 0,                                                                         // solo de ejemplo
+			SpriteURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png", // vendra de la api de los sprites luego
 		})
 	}
 
@@ -178,6 +182,25 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 	render(w, "trade.html", data)
 }
 
+func dailyHandler(w http.ResponseWriter, r *http.Request) {
+	rotation := make([]PokeBox, 0, 5)
+	for i := 0; i < 6; i++ {
+		rotation = append(rotation, PokeBox{
+			PID: i, Name: "Bulbasaur", BasePrice: 250 + i, Shiny: false, SpriteURL: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png",
+		})
+	}
+
+	data := PageData{
+		Title:    "PokeLobby - DailyShop",
+		LoggedIn: true,
+		Username: "Username",
+		Coins:    500,
+
+		DailyShop: rotation,
+	}
+	render(w, "dailyshop.html", data)
+}
+
 func main() {
 	mux := http.NewServeMux()
 
@@ -191,6 +214,7 @@ func main() {
 	mux.HandleFunc("/profile", profileHandler)
 	mux.HandleFunc("/market", marketHandler)
 	mux.HandleFunc("/trade", tradeHandler)
+	mux.HandleFunc("/dailyshop", dailyHandler)
 
 	log.Println("PokeLobby corriendo en http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))

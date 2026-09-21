@@ -1,0 +1,24 @@
+{{define "content"}}
+<div id="daily-shop-grid">
+    {{range .DailyShop}}
+    <div class="shop-item">
+        <p class="shop-item-price">{{.BasePrice}} pc</p>
+        <div class="shop-item-sprite">
+            {{if .SpriteURL}}
+            <img src="{{.SpriteURL}}" alt="{{.Name}}">
+            {{else}}
+            <span class="sprite-placeholder" aria-hidden="true"></span>
+            {{end}}
+        </div>
+        <form action="/buy" method="post">
+            <input type="hidden" name="pid" value="{{.PID}}">
+            <button type="submit" class="shop-buy-link">Buy</button>
+        </form>
+    </div>
+    {{end}}
+
+    {{if not .DailyShop}}
+    <p id="market-empty">La tienda de hoy todav&iacute;a no tiene Pok&eacute;mon disponibles.</p>
+    {{end}}
+</div>
+{{end}}
