@@ -152,7 +152,7 @@ func marketHandler(w http.ResponseWriter, r *http.Request) {
 
 	data := PageData{
 		Title:    "PokeLobby - Market",
-		LoggedIn: true,
+		LoggedIn: false,
 		Username: "Username",
 		Coins:    500,
 
@@ -176,7 +176,7 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 
 	data := PageData{
 		Title:    "PokeLobby - Market",
-		LoggedIn: true,
+		LoggedIn: false,
 		Username: "Username",
 		Coins:    500,
 
@@ -198,7 +198,7 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 
 	data := PageData{
 		Title:    "PokeLobby - DailyShop",
-		LoggedIn: true,
+		LoggedIn: false,
 		Username: "Username",
 		Coins:    500,
 
@@ -231,7 +231,7 @@ func main() {
 		log.Fatal(".env file didn't load")
 	}
 
-	man, err := dbconection()
+	//man, err := dbconection()
 
 	mux := http.NewServeMux()
 
