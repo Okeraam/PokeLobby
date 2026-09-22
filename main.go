@@ -1,9 +1,15 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
+	"os"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/joho/godotenv"
 )
 
 type PokeBox struct {
@@ -201,7 +207,32 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 	render(w, "dailyshop.html", data)
 }
 
+func dbconection() (*pgx.Conn, error) {
+	connStr := fmt.Sprintf(
+		"postgres://%s:%s@%s:%s/%s",
+		os.Getenv("DB_USER"),
+		os.Getenv("DB_PASSWORD"),
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_PORT"),
+		os.Getenv("DB_NAME"),
+	)
+
+	conn, err := pgx.Connect(context.Background(), connStr)
+	if err != nil {
+		return nil, err
+	}
+	return conn, nil
+}
+
 func main() {
+	err := godotenv.Load()
+
+	if err != nil {
+		log.Fatal(".env file didn't load")
+	}
+
+	man, err := dbconection()
+
 	mux := http.NewServeMux()
 
 	staticFS := http.FileServer(http.Dir("static"))
@@ -218,4 +249,5 @@ func main() {
 
 	log.Println("PokeLobby corriendo en http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))
+
 }
