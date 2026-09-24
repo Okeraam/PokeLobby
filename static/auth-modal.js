@@ -90,9 +90,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Solo vista: no se manda nada a ningun lado todavia.
-    [loginForm, registerForm].forEach(function (form) {
+    /*[loginForm, registerForm].forEach(function (form) {
         form.addEventListener("submit", function (event) {
             event.preventDefault();
         });
-    });
+    });*/
 });

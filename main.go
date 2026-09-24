@@ -207,6 +207,65 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 	render(w, "dailyshop.html", data)
 }
 
+func loginHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.NotFound(w, r)
+		return
+	}
+
+	username := r.FormValue("username")
+	password := r.FormValue("password")
+
+	man, err := dbconection()
+	if err != nil {
+		log.Fatal("can't connect to the db")
+	}
+
+	if verifyCred(username, password, man) {
+		data := PageData{
+			Title:    "PokeLobby - Login",
+			LoggedIn: true,
+			Username: "username",
+			Coins:    500,
+		}
+		render(w, "index.html", data)
+		fmt.Printf("Succesful")
+	} else {
+		data := PageData{
+			Title:    "PokeLobby - Login",
+			LoggedIn: false,
+		}
+		render(w, "index.html", data)
+		fmt.Printf("Error")
+
+	}
+	man.Close(context.Background())
+}
+
+func registerHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.NotFound(w, r)
+		return
+	}
+}
+
+func verifyCred(username string, password string, conn *pgx.Conn) bool {
+	var exists int
+	err := conn.QueryRow(
+		context.Background(),
+		"SELECT 1 FROM usuario WHERE nombre_usuario = $1 AND pswd_usuario = $2",
+		username, password,
+	).Scan(&exists)
+
+	if err != nil {
+		if err != pgx.ErrNoRows {
+			log.Println("error:", err)
+		}
+		return false
+	}
+	return true
+}
+
 func dbconection() (*pgx.Conn, error) {
 	connStr := fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s",
@@ -231,8 +290,6 @@ func main() {
 		log.Fatal(".env file didn't load")
 	}
 
-	//man, err := dbconection()
-
 	mux := http.NewServeMux()
 
 	staticFS := http.FileServer(http.Dir("static"))
@@ -246,6 +303,8 @@ func main() {
 	mux.HandleFunc("/market", marketHandler)
 	mux.HandleFunc("/trade", tradeHandler)
 	mux.HandleFunc("/dailyshop", dailyHandler)
+	mux.HandleFunc("/login", loginHandler)
+	mux.HandleFunc("/register", registerHandler)
 
 	log.Println("PokeLobby corriendo en http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))

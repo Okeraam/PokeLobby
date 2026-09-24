@@ -67,7 +67,8 @@
             </div>
 
             <div class="auth-modal-body">
-                <form id="login-form" class="auth-form">
+                <form id="login-form" class="auth-form" action="/login" method="post">
+
                     <label>Username
                         <input type="text" name="username" autocomplete="username">
                     </label>
@@ -80,7 +81,7 @@
                     </p>
                 </form>
 
-                <form id="register-form" class="auth-form hidden">
+                <form id="register-form" class="auth-form hidden" action="/register" method="post">
                     <label>Username
                         <input type="text" name="username" autocomplete="username">
                     </label>
@@ -115,6 +116,6 @@
 <nav id="sidebar-nav">
     <a href="/market">Market</a>
     <a href="/trade">Trade</a>
-    <a href="/daily-shop">Daily Shop</a>
+    <a href="/dailyshop">Daily Shop</a>
 </nav>
 {{end}}
