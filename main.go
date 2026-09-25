@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/joho/godotenv"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type PokeBox struct {
@@ -232,7 +233,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Printf("Succesful")
 	} else {
 		data := PageData{
-			Title:    "PokeLobby - Login",
+			Title:    "PokeLobby",
 			LoggedIn: false,
 		}
 		render(w, "index.html", data)
@@ -247,6 +248,31 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	username := r.FormValue("username")
+	password := r.FormValue("password")
+
+	man, err := dbconection()
+	if err != nil {
+		log.Fatal("can't connect to the db")
+	}
+	if registerUser(username, password, man) {
+		data := PageData{
+			Title:    "PokeLobby",
+			LoggedIn: true,
+			Username: "username",
+			Coins:    0,
+		}
+		render(w, "index.html", data)
+		fmt.Printf("Succesful")
+	} else {
+		data := PageData{
+			Title:    "PokeLobby",
+			LoggedIn: false,
+		}
+		render(w, "index.html", data)
+		fmt.Printf("Error")
+	}
+	man.Close(context.Background())
 }
 
 func verifyCred(username string, password string, conn *pgx.Conn) bool {
@@ -264,6 +290,27 @@ func verifyCred(username string, password string, conn *pgx.Conn) bool {
 		return false
 	}
 	return true
+}
+
+func registerUser(username string, password string, conn *pgx.Conn) bool {
+	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		log.Println("error generating the hash:", err)
+		return false
+	}
+
+	_, err = conn.Exec(
+		context.Background(),
+		"INSERT INTO usuario (nombre_usuario, pswd_usuario) VALUES ($1, $2)",
+		username, string(hashed),
+	)
+	if err != nil {
+		log.Println("error insertando usuario:", err)
+		return false
+	}
+
+	return true
+
 }
 
 func dbconection() (*pgx.Conn, error) {
