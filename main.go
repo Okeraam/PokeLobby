@@ -276,12 +276,12 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func verifyCred(username string, password string, conn *pgx.Conn) bool {
-	var exists int
+	var storedHash string
 	err := conn.QueryRow(
 		context.Background(),
-		"SELECT 1 FROM usuario WHERE nombre_usuario = $1 AND pswd_usuario = $2",
-		username, password,
-	).Scan(&exists)
+		"SELECT pswd_usuario FROM usuario WHERE nombre_usuario = $1",
+		username,
+	).Scan(&storedHash)
 
 	if err != nil {
 		if err != pgx.ErrNoRows {
@@ -289,7 +289,8 @@ func verifyCred(username string, password string, conn *pgx.Conn) bool {
 		}
 		return false
 	}
-	return true
+	err = bcrypt.CompareHashAndPassword([]byte(storedHash), []byte(password))
+	return err == nil
 }
 
 func registerUser(username string, password string, conn *pgx.Conn) bool {
