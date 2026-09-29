@@ -18,7 +18,21 @@
         </div>
         <div id="topbar-right">
             {{if .LoggedIn}}
-            <span class="account-box">{{.Username}}</span>
+            <div id="account-menu-wrapper">
+                <button type="button" class="account-box" id="btn-account" aria-haspopup="true" aria-expanded="false">
+                    {{.Username}} &#9662;
+                </button>
+                <div id="account-menu" class="hidden" role="menu">
+                    <div class="auth-modal-titlebar">
+                        <span>Account</span>
+                    </div>
+                    <div class="account-menu-body">
+                        <form action="/logout" method="post">
+                            <button type="submit" class="auth-submit" role="menuitem">Logout</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
             {{else}}
             <button type="button" class="account-box" id="btn-open-login">Login</button>
             <button type="button" class="account-box" id="btn-open-register">Register</button>
@@ -101,7 +115,9 @@
     </div>
     <script src="/static/auth-modal.js"></script>
     {{end}}
-
+    {{if .LoggedIn}}
+    <script src="/static/account-menu.js"></script>
+    {{end}}
     {{block "scripts" .}}{{end}}
 
 </body>

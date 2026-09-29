@@ -620,3 +620,34 @@ hr {
     font-size: 13px;
     text-align: center;
 }
+
+/* ---------- Menu de cuenta (usuario con sesion) ---------- */
+
+#account-menu-wrapper {
+    position: relative;
+}
+
+#account-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    width: 180px;
+    background-color: #DDDDDD;
+    color: #000000;
+    border: 2px outset #FFFFFF;
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.4);
+    z-index: 900;
+}
+
+.account-menu-body {
+    padding: 10px;
+}
+
+.account-menu-body form {
+    margin: 0;
+}
+
+.account-menu-body .auth-submit {
+    margin-top: 0;
+}
