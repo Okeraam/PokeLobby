@@ -2,7 +2,8 @@ import requests
 import psycopg2
 import os 
 from dotenv import load_dotenv
-
+import schedule
+import time
 
 load_dotenv()
 
@@ -16,7 +17,6 @@ try:
     )
     cursor = conexion.cursor()
     
-    conexion.close()
 
 except psycopg2.Error as error:
     print("Error al conectar: ")
@@ -24,10 +24,17 @@ except psycopg2.Error as error:
 
 url = "https://pokeapi.co/api/v2/pokemon/"
 
-for i in range(1, 151):
+for i in range(1, 807):
     respuesta = requests.get(url + str(i), timeout=10)
     datos = respuesta.json()
     if respuesta.status_code == 200:
-        print(datos["name"], "y su estadisticas bases es", datos["stats"][0]["base_stat"])
+        cursor.execute(
+            "INSERT INTO pokemon (nombre_poke, total_stats, sprite_url, spriteshiny_url) VALUES (%s, %s, %s, %s)",
+            (datos["name"], datos["stats"][0]["base_stat"], datos["sprites"]["front_default"], datos["sprites"]["front_shiny"])
+        )
     else:
+        print(f"Error al obtener datos del Pokémon con ID {i}: {respuesta.status_code}")
         break
+    conexion.commit()
+
+conexion.close()
