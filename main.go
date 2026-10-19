@@ -4,11 +4,14 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -52,6 +55,8 @@ type PageData struct {
 	ProfileUsername string
 	ProfilePhotoURL string
 	ProfileFound    bool
+	IsOwnProfile    bool   // el perfil es del usuario con sesion: puede cambiar su foto
+	PhotoError      string // mensaje si fallo el cambio de foto
 	Box             []PokeBox
 	EmptySlots      int
 
@@ -111,7 +116,7 @@ func init() {
 func render(w http.ResponseWriter, page string, data PageData) {
 	tmpl, ok := templates[page]
 	if !ok {
-		http.Error(w, "plantilla no encontrada: "+page, http.StatusInternalServerError)
+		http.Error(w, "template not found: "+page, http.StatusInternalServerError)
 		return
 	}
 
@@ -243,7 +248,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 	conn, err := dbconection()
 	if err != nil {
 		log.Println("error connecting to the db:", err)
-		http.Error(w, "no se pudo conectar a la base de datos", http.StatusInternalServerError)
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
 		return
 	}
 	defer conn.Close(context.Background())
@@ -274,12 +279,16 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		log.Println("error loading user:", err)
-		http.Error(w, "error al cargar el perfil", http.StatusInternalServerError)
+		http.Error(w, "error loading the profile", http.StatusInternalServerError)
 		return
 	}
 	data.ProfileFound = true
 	if pfp != nil {
 		data.ProfilePhotoURL = *pfp
+	}
+	if sessionID, ok := sessionUserID(r); ok && sessionID == userID {
+		data.IsOwnProfile = true
+		data.PhotoError = photoErrors[r.URL.Query().Get("photo_error")]
 	}
 
 	// cada usuario tiene una sola caja (la Caja 1)
@@ -291,7 +300,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 	).Scan(&capacity)
 	if err != nil && err != pgx.ErrNoRows {
 		log.Println("error loading box:", err)
-		http.Error(w, "error al cargar la caja", http.StatusInternalServerError)
+		http.Error(w, "error loading the box", http.StatusInternalServerError)
 		return
 	}
 
@@ -312,7 +321,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 	)
 	if err != nil {
 		log.Println("error loading box pokemon:", err)
-		http.Error(w, "error al cargar la caja", http.StatusInternalServerError)
+		http.Error(w, "error loading the box", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -321,14 +330,14 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 		var p PokeBox
 		if err := rows.Scan(&p.PID, &p.Name, &p.TotalStats, &p.Shiny, &p.SpriteURL, &p.BoxSpriteURL); err != nil {
 			log.Println("error reading box pokemon:", err)
-			http.Error(w, "error al cargar la caja", http.StatusInternalServerError)
+			http.Error(w, "error loading the box", http.StatusInternalServerError)
 			return
 		}
 		data.Box = append(data.Box, p)
 	}
 	if err := rows.Err(); err != nil {
 		log.Println("error reading box pokemon:", err)
-		http.Error(w, "error al cargar la caja", http.StatusInternalServerError)
+		http.Error(w, "error loading the box", http.StatusInternalServerError)
 		return
 	}
 
@@ -355,7 +364,7 @@ func marketHandler(w http.ResponseWriter, r *http.Request) {
 	conn, err := dbconection()
 	if err != nil {
 		log.Println("error connecting to the db:", err)
-		http.Error(w, "no se pudo conectar a la base de datos", http.StatusInternalServerError)
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
 		return
 	}
 	defer conn.Close(context.Background())
@@ -377,7 +386,7 @@ func marketHandler(w http.ResponseWriter, r *http.Request) {
 	)
 	if err != nil {
 		log.Println("error loading listings:", err)
-		http.Error(w, "error al cargar el mercado", http.StatusInternalServerError)
+		http.Error(w, "error loading the market", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -386,14 +395,14 @@ func marketHandler(w http.ResponseWriter, r *http.Request) {
 		var l MarketListing
 		if err := rows.Scan(&l.ID, &l.PID, &l.Name, &l.Price, &l.Owner, &l.Shiny, &l.SpriteURL); err != nil {
 			log.Println("error reading listing:", err)
-			http.Error(w, "error al cargar el mercado", http.StatusInternalServerError)
+			http.Error(w, "error loading the market", http.StatusInternalServerError)
 			return
 		}
 		data.Listings = append(data.Listings, l)
 	}
 	if err := rows.Err(); err != nil {
 		log.Println("error reading listings:", err)
-		http.Error(w, "error al cargar el mercado", http.StatusInternalServerError)
+		http.Error(w, "error loading the market", http.StatusInternalServerError)
 		return
 	}
 
@@ -414,7 +423,7 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 	conn, err := dbconection()
 	if err != nil {
 		log.Println("error connecting to the db:", err)
-		http.Error(w, "no se pudo conectar a la base de datos", http.StatusInternalServerError)
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
 		return
 	}
 	defer conn.Close(context.Background())
@@ -435,7 +444,7 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 	)
 	if err != nil {
 		log.Println("error loading trades:", err)
-		http.Error(w, "error al cargar los intercambios", http.StatusInternalServerError)
+		http.Error(w, "error loading the trades", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -445,7 +454,7 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 		var wantedShiny *bool
 		if err := rows.Scan(&t.ID, &t.PID, &t.Name, &t.Wanted, &wantedShiny, &t.Owner, &t.Shiny, &t.SpriteURL); err != nil {
 			log.Println("error reading trade:", err)
-			http.Error(w, "error al cargar los intercambios", http.StatusInternalServerError)
+			http.Error(w, "error loading the trades", http.StatusInternalServerError)
 			return
 		}
 		if wantedShiny != nil {
@@ -459,7 +468,7 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := rows.Err(); err != nil {
 		log.Println("error reading trades:", err)
-		http.Error(w, "error al cargar los intercambios", http.StatusInternalServerError)
+		http.Error(w, "error loading the trades", http.StatusInternalServerError)
 		return
 	}
 
@@ -474,7 +483,7 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 	conn, err := dbconection()
 	if err != nil {
 		log.Println("error connecting to the db:", err)
-		http.Error(w, "no se pudo conectar a la base de datos", http.StatusInternalServerError)
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
 		return
 	}
 	defer conn.Close(context.Background())
@@ -495,7 +504,7 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 	)
 	if err != nil {
 		log.Println("error loading daily shop:", err)
-		http.Error(w, "error al cargar la tienda", http.StatusInternalServerError)
+		http.Error(w, "error loading the shop", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -504,7 +513,7 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 		var item ShopItem
 		if err := rows.Scan(&item.ID, &item.Name, &item.Price, &item.Shiny, &item.SpriteURL, &item.Stock); err != nil {
 			log.Println("error reading shop item:", err)
-			http.Error(w, "error al cargar la tienda", http.StatusInternalServerError)
+			http.Error(w, "error loading the shop", http.StatusInternalServerError)
 			return
 		}
 		item.SoldOut = item.Stock != nil && *item.Stock <= 0
@@ -512,7 +521,7 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := rows.Err(); err != nil {
 		log.Println("error reading daily shop:", err)
-		http.Error(w, "error al cargar la tienda", http.StatusInternalServerError)
+		http.Error(w, "error loading the shop", http.StatusInternalServerError)
 		return
 	}
 
@@ -561,7 +570,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 	man, err := dbconection()
 	if err != nil {
 		log.Println("error connecting to the db:", err)
-		http.Error(w, "no se pudo conectar a la base de datos", http.StatusInternalServerError)
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
 		return
 	}
 	defer man.Close(context.Background())
@@ -575,7 +584,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err := startSession(w, userID); err != nil {
 		log.Println("error starting session:", err)
-		http.Error(w, "no se pudo iniciar sesion", http.StatusInternalServerError)
+		http.Error(w, "could not log in", http.StatusInternalServerError)
 		return
 	}
 	fmt.Printf("Succesful")
@@ -599,7 +608,7 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 	man, err := dbconection()
 	if err != nil {
 		log.Println("error connecting to the db:", err)
-		http.Error(w, "no se pudo conectar a la base de datos", http.StatusInternalServerError)
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
 		return
 	}
 	defer man.Close(context.Background())
@@ -613,7 +622,7 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err := startSession(w, userID); err != nil {
 		log.Println("error starting session:", err)
-		http.Error(w, "no se pudo iniciar sesion", http.StatusInternalServerError)
+		http.Error(w, "could not log in", http.StatusInternalServerError)
 		return
 	}
 	fmt.Printf("Succesful")
@@ -645,7 +654,7 @@ func claimHandler(w http.ResponseWriter, r *http.Request) {
 	conn, err := dbconection()
 	if err != nil {
 		log.Println("error connecting to the db:", err)
-		http.Error(w, "no se pudo conectar a la base de datos", http.StatusInternalServerError)
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
 		return
 	}
 	defer conn.Close(context.Background())
@@ -657,6 +666,140 @@ func claimHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, safeNext(r.FormValue("next")), http.StatusSeeOther)
+}
+
+// fotos de perfil: se guardan en uploads/pfp y en la base va la ruta publica
+const pfpDir = "uploads/pfp"
+const maxPhotoSize = 5 << 20 // 5 MB
+
+// solo formatos de foto comunes. El tipo se detecta por el contenido del
+// archivo, no por la extension, para que no se pueda subir otra cosa renombrada
+var photoTypes = map[string]string{
+	"image/jpeg": ".jpg",
+	"image/png":  ".png",
+	"image/gif":  ".gif",
+	"image/webp": ".webp",
+}
+
+var photoErrors = map[string]string{
+	"format": "Only JPG, PNG, GIF or WEBP images are allowed.",
+	"size":   "The image can't be larger than 5 MB.",
+	"empty":  "No image was selected.",
+	"save":   "Could not save the image, please try again.",
+}
+
+func profilePhotoHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.NotFound(w, r)
+		return
+	}
+
+	userID, ok := sessionUserID(r)
+	if !ok {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
+	fail := func(code string) {
+		http.Redirect(w, r, "/profile?photo_error="+code, http.StatusSeeOther)
+	}
+
+	// el limite cuenta todo el formulario, se deja un margen para los encabezados
+	r.Body = http.MaxBytesReader(w, r.Body, maxPhotoSize+1024)
+	file, _, err := r.FormFile("photo")
+	if err != nil {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			fail("size")
+		} else {
+			fail("empty")
+		}
+		return
+	}
+	defer file.Close()
+
+	content, err := io.ReadAll(io.LimitReader(file, maxPhotoSize+1))
+	if err != nil {
+		fail("save")
+		return
+	}
+	if len(content) == 0 {
+		fail("empty")
+		return
+	}
+	if len(content) > maxPhotoSize {
+		fail("size")
+		return
+	}
+
+	ext, ok := photoTypes[http.DetectContentType(content)]
+	if !ok {
+		fail("format")
+		return
+	}
+
+	// nombre aleatorio para que el navegador no muestre la foto vieja de cache
+	b := make([]byte, 8)
+	if _, err := rand.Read(b); err != nil {
+		fail("save")
+		return
+	}
+	fileName := fmt.Sprintf("%d_%s%s", userID, hex.EncodeToString(b), ext)
+
+	if err := os.MkdirAll(pfpDir, 0755); err != nil {
+		log.Println("error creating photo dir:", err)
+		fail("save")
+		return
+	}
+	if err := os.WriteFile(filepath.Join(pfpDir, fileName), content, 0644); err != nil {
+		log.Println("error saving photo:", err)
+		fail("save")
+		return
+	}
+
+	conn, err := dbconection()
+	if err != nil {
+		log.Println("error connecting to the db:", err)
+		os.Remove(filepath.Join(pfpDir, fileName))
+		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
+		return
+	}
+	defer conn.Close(context.Background())
+
+	var oldPhoto *string
+	err = conn.QueryRow(
+		context.Background(),
+		`UPDATE usuario u SET pfp_usuario = $1
+		   FROM usuario old
+		  WHERE u.id_usuario = $2 AND old.id_usuario = u.id_usuario
+		  RETURNING old.pfp_usuario`,
+		"/"+pfpDir+"/"+fileName, userID,
+	).Scan(&oldPhoto)
+	if err != nil {
+		log.Println("error updating photo:", err)
+		os.Remove(filepath.Join(pfpDir, fileName))
+		fail("save")
+		return
+	}
+
+	// borrar la foto anterior si era una de las que subimos nosotros
+	if oldPhoto != nil && strings.HasPrefix(*oldPhoto, "/"+pfpDir+"/") {
+		os.Remove(filepath.Join(pfpDir, filepath.Base(*oldPhoto)))
+	}
+
+	http.Redirect(w, r, "/profile", http.StatusSeeOther)
+}
+
+// sirve archivos sin mostrar el listado de la carpeta
+func noDirListing(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/") {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		h.ServeHTTP(w, r)
+	})
 }
 
 func verifyCred(username string, password string, conn *pgx.Conn) (int, bool) {
@@ -731,8 +874,12 @@ func main() {
 	resourcesFS := http.FileServer(http.Dir("resources"))
 	mux.Handle("/resources/", http.StripPrefix("/resources/", resourcesFS))
 
+	uploadsFS := http.FileServer(http.Dir("uploads"))
+	mux.Handle("/uploads/", http.StripPrefix("/uploads/", noDirListing(uploadsFS)))
+
 	mux.HandleFunc("/", indexHandler)
 	mux.HandleFunc("/profile", profileHandler)
+	mux.HandleFunc("/profile/photo", profilePhotoHandler)
 	mux.HandleFunc("/market", marketHandler)
 	mux.HandleFunc("/trade", tradeHandler)
 	mux.HandleFunc("/dailyshop", dailyHandler)

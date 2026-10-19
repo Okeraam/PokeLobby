@@ -11,7 +11,7 @@
             {{end}}
         </div>
         {{if .SoldOut}}
-        <p class="shop-item-price">Agotado</p>
+        <p class="shop-item-price">Sold out</p>
         {{else}}
         <form action="/dailyshop/buy" method="post">
             <input type="hidden" name="id_tienda" value="{{.ID}}">
@@ -22,7 +22,7 @@
     {{end}}
 
     {{if not .DailyShop}}
-    <p id="market-empty">La tienda de hoy todav&iacute;a no tiene Pok&eacute;mon disponibles.</p>
+    <p id="market-empty">Today's shop doesn't have any Pok&eacute;mon yet.</p>
     {{end}}
 </div>
 {{end}}

@@ -234,6 +234,35 @@ hr {
     object-fit: cover;
 }
 
+/* foto propia: se puede hacer click para cambiarla */
+#profile-photo.editable {
+    position: relative;
+    cursor: pointer;
+}
+
+#profile-photo-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 4px 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: #FFFFFF;
+    font-size: 13px;
+    display: none;
+}
+
+#profile-photo.editable:hover #profile-photo-hint,
+#profile-photo.editable:focus #profile-photo-hint {
+    display: block;
+}
+
+#profile-photo-error {
+    color: #CC0000;
+    font-size: 13px;
+    margin: 6px 0 0 0;
+}
+
 #profile-username {
     font-weight: bold;
     font-size: 16px;

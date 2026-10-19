@@ -1,12 +1,27 @@
 {{define "sidebar"}}
 <div id="sidebar">
+    {{if .IsOwnProfile}}
+    <div id="profile-photo" class="editable" role="button" tabindex="0" title="Change profile photo">
+    {{else}}
     <div id="profile-photo">
+    {{end}}
         {{if .ProfilePhotoURL}}
         <img src="{{.ProfilePhotoURL}}" alt="{{.ProfileUsername}}">
         {{else}}
         <span>profile photo</span>
         {{end}}
+        {{if .IsOwnProfile}}
+        <span id="profile-photo-hint">Change photo</span>
+        {{end}}
     </div>
+    {{if .IsOwnProfile}}
+    <form id="profile-photo-form" class="hidden" action="/profile/photo" method="post" enctype="multipart/form-data">
+        <input type="file" id="profile-photo-input" name="photo" accept="image/png,image/jpeg,image/gif,image/webp">
+    </form>
+    {{if .PhotoError}}
+    <p id="profile-photo-error">{{.PhotoError}}</p>
+    {{end}}
+    {{end}}
     <p id="profile-username">{{.ProfileUsername}}</p>
     <hr class="sidebar-hr">
     {{template "site-nav" .}}
@@ -16,7 +31,7 @@
 {{define "content"}}
 {{if not .ProfileFound}}
 <p id="market-empty">
-    {{if .ProfileUsername}}No existe el usuario &quot;{{.ProfileUsername}}&quot;.{{else}}Busca un usuario para ver su caja.{{end}}
+    {{if .ProfileUsername}}User &quot;{{.ProfileUsername}}&quot; doesn't exist.{{else}}Search for a user to see their box.{{end}}
 </p>
 {{else}}
 <div id="pokemon-box">
@@ -40,7 +55,7 @@
 
 <div id="pokemon-detail">
     <div id="detail-empty">
-        <p>Selecciona un Pok&eacute;mon de la caja para ver sus datos.</p>
+        <p>Select a Pok&eacute;mon from the box to see its details.</p>
     </div>
     <div id="detail-filled" class="hidden">
         <div id="detail-sprite"></div>
@@ -57,4 +72,7 @@
 
 {{define "scripts"}}
 <script src="/static/pokemon-box.js"></script>
+{{if .IsOwnProfile}}
+<script src="/static/profile-photo.js"></script>
+{{end}}
 {{end}}

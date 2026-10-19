@@ -25,7 +25,7 @@
         </div>
         <div id="topbar-right">
             {{if .LoggedIn}}
-            <span class="wallet" title="Tu monedero">Wallet: {{.Coins}} pc</span>
+            <span class="wallet" title="Your wallet">Wallet: {{.Coins}} pc</span>
             <a href="/profile" class="account-box">{{.Username}}</a>
             <form action="/logout" method="post" class="logout-form">
                 <button type="submit" class="account-box">Logout</button>
@@ -74,7 +74,7 @@
         <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
             <div class="auth-modal-titlebar">
                 <span id="auth-modal-title">Login</span>
-                <button type="button" id="auth-modal-close" aria-label="Cerrar">&times;</button>
+                <button type="button" id="auth-modal-close" aria-label="Close">&times;</button>
             </div>
 
             <div class="auth-modal-body">
@@ -87,8 +87,8 @@
                         <input type="password" name="password" autocomplete="current-password">
                     </label>
                     <button type="submit" class="auth-submit">Login</button>
-                    <p class="auth-switch">&iquest;No tienes cuenta?
-                        <a href="#" id="switch-to-register">Reg&iacute;strate aqu&iacute;</a>
+                    <p class="auth-switch">Don't have an account?
+                        <a href="#" id="switch-to-register">Register here</a>
                     </p>
                 </form>
 
@@ -103,8 +103,8 @@
                         <input type="password" name="confirm_password" autocomplete="new-password">
                     </label>
                     <button type="submit" class="auth-submit">Register</button>
-                    <p class="auth-switch">&iquest;Ya tienes cuenta?
-                        <a href="#" id="switch-to-login">Inicia sesi&oacute;n aqu&iacute;</a>
+                    <p class="auth-switch">Already have an account?
+                        <a href="#" id="switch-to-login">Log in here</a>
                     </p>
                 </form>
             </div>

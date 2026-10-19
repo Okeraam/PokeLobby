@@ -31,3 +31,6 @@ db/
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# fotos de perfil subidas por los usuarios
+uploads/
