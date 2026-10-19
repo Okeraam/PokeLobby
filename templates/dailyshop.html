@@ -2,7 +2,7 @@
 <div id="daily-shop-grid">
     {{range .DailyShop}}
     <div class="shop-item">
-        <p class="shop-item-price">{{.BasePrice}} pc</p>
+        <p class="shop-item-price">{{.Price}} pc</p>
         <div class="shop-item-sprite">
             {{if .SpriteURL}}
             <img src="{{.SpriteURL}}" alt="{{.Name}}">
@@ -10,10 +10,14 @@
             <span class="sprite-placeholder" aria-hidden="true"></span>
             {{end}}
         </div>
-        <form action="/buy" method="post">
-            <input type="hidden" name="pid" value="{{.PID}}">
+        {{if .SoldOut}}
+        <p class="shop-item-price">Agotado</p>
+        {{else}}
+        <form action="/dailyshop/buy" method="post">
+            <input type="hidden" name="id_tienda" value="{{.ID}}">
             <button type="submit" class="shop-buy-link">Buy</button>
         </form>
+        {{end}}
     </div>
     {{end}}
 

@@ -74,6 +74,10 @@ hr {
     border: 2px inset #FFFFFF;
 }
 
+.claim-form {
+    margin: 0;
+}
+
 /* ---------- Contenedor de la pagina ---------- */
 
 #page {
@@ -265,6 +269,12 @@ hr {
 
 .box-slot:hover {
     background-color: rgba(255, 255, 255, 0.35);
+}
+
+.box-slot-empty,
+.box-slot-empty:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    cursor: default;
 }
 
 .box-slot:focus {
@@ -621,33 +631,19 @@ hr {
     text-align: center;
 }
 
-/* ---------- Menu de cuenta (usuario con sesion) ---------- */
+/* ---------- Barra de cuenta (usuario con sesion) ---------- */
 
-#account-menu-wrapper {
-    position: relative;
-}
-
-#account-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    margin-top: 6px;
-    width: 180px;
-    background-color: #DDDDDD;
+/* monedero: caja hundida para que no parezca boton */
+.wallet {
+    background-color: #FFFFCC;
     color: #000000;
-    border: 2px outset #FFFFFF;
-    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.4);
-    z-index: 900;
+    padding: 4px 14px;
+    border: 2px inset #FFFFFF;
+    font-weight: bold;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 16px;
 }
 
-.account-menu-body {
-    padding: 10px;
-}
-
-.account-menu-body form {
+.logout-form {
     margin: 0;
-}
-
-.account-menu-body .auth-submit {
-    margin-top: 0;
 }

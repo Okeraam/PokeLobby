@@ -1,21 +1,19 @@
 // Maneja el click/Enter sobre un slot de la caja de pokemon y llena el
 // panel de detalle de abajo con sus datos.
 //
-// Los datos vienen de los atributos data-* de cada .box-slot, que hoy los
-// llena el servidor con datos de ejemplo, y mas adelante los llenara con lo
-// que devuelva la API de sprites/base de datos real. El sprite (data-sprite)
-// puede venir vacio: mientras tanto se muestra el mismo placeholder que ya
-// se ve en la caja.
+// Los datos vienen de los atributos data-* de cada .box-slot, que el servidor
+// llena desde la base de datos. El sprite (data-sprite) puede venir vacio:
+// en ese caso se muestra el mismo placeholder que ya se ve en la caja.
 function pokelobbySelectPokemon(slot) {
     var name = slot.dataset.name || "";
     var pid = slot.dataset.pid || "";
-    var price = slot.dataset.price || "";
+    var stats = slot.dataset.stats || "";
     var isShiny = slot.dataset.shiny === "true";
     var spriteUrl = slot.dataset.sprite || "";
 
     document.getElementById("detail-name").textContent = "Name: " + name;
     document.getElementById("detail-pid").textContent = "PID: " + pid;
-    document.getElementById("detail-price").textContent = "Base price: " + price;
+    document.getElementById("detail-stats").textContent = "Total stats: " + stats;
     document.getElementById("detail-shiny").textContent = "Shiny: " + (isShiny ? "Yes" : "No");
 
     var spriteBox = document.getElementById("detail-sprite");

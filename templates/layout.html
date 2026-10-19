@@ -13,26 +13,23 @@
     <div id="topbar">
         <div id="topbar-left">
             {{if .LoggedIn}}
-            <span>You have: {{.Coins}} pc</span>
+            {{if .CanClaim}}
+            <form action="/claim" method="post" class="claim-form">
+                <input type="hidden" name="next" value="{{.Path}}">
+                <button type="submit" class="account-box">Claim 100 pc</button>
+            </form>
+            {{else}}
+            <span>Next claim in {{.NextClaim}}</span>
+            {{end}}
             {{end}}
         </div>
         <div id="topbar-right">
             {{if .LoggedIn}}
-            <div id="account-menu-wrapper">
-                <button type="button" class="account-box" id="btn-account" aria-haspopup="true" aria-expanded="false">
-                    {{.Username}} &#9662;
-                </button>
-                <div id="account-menu" class="hidden" role="menu">
-                    <div class="auth-modal-titlebar">
-                        <span>Account</span>
-                    </div>
-                    <div class="account-menu-body">
-                        <form action="/logout" method="post">
-                            <button type="submit" class="auth-submit" role="menuitem">Logout</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+            <span class="wallet" title="Tu monedero">Wallet: {{.Coins}} pc</span>
+            <a href="/profile" class="account-box">{{.Username}}</a>
+            <form action="/logout" method="post" class="logout-form">
+                <button type="submit" class="account-box">Logout</button>
+            </form>
             {{else}}
             <button type="button" class="account-box" id="btn-open-login">Login</button>
             <button type="button" class="account-box" id="btn-open-register">Register</button>
@@ -114,9 +111,6 @@
         </div>
     </div>
     <script src="/static/auth-modal.js"></script>
-    {{end}}
-    {{if .LoggedIn}}
-    <script src="/static/account-menu.js"></script>
     {{end}}
     {{block "scripts" .}}{{end}}
 
