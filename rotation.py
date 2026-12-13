@@ -154,18 +154,21 @@ def asegurar_rotacion(conexion, dias_desde_hoy):
 
 
 def revisar_rotaciones():
+    """Devuelve True si todo salio bien (para que GitHub Actions marque el error)."""
     try:
         conexion = conectar()
     except psycopg2.Error as error:
         print("Error al conectar:", error)
-        return
+        return False
 
     try:
         asegurar_rotacion(conexion, 0)
         asegurar_rotacion(conexion, 1)
+        return True
     except psycopg2.Error as error:
         conexion.rollback()
         print("Error al crear la rotacion:", error)
+        return False
     finally:
         conexion.close()
 
@@ -202,7 +205,7 @@ if __name__ == "__main__":
     if "--recalcular-stats" in sys.argv:
         recalcular_stats()
     elif "--una-vez" in sys.argv:
-        revisar_rotaciones()
+        sys.exit(0 if revisar_rotaciones() else 1)
     else:
         revisar_rotaciones()
         schedule.every(REVISAR_CADA_MINUTOS).minutes.do(revisar_rotaciones)
