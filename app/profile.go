@@ -1,5 +1,5 @@
 // Perfil de usuario y su caja de Pokemon.
-package main
+package app
 
 import (
 	"context"

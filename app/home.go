@@ -1,5 +1,5 @@
 // Pagina de inicio.
-package main
+package app
 
 import (
 	"net/http"

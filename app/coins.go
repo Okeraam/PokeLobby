@@ -1,5 +1,5 @@
 // Recompensa de monedas.
-package main
+package app
 
 import (
 	"context"

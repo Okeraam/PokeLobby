@@ -1,5 +1,5 @@
 // Cambio de foto de perfil y archivos subidos.
-package main
+package app
 
 import (
 	"context"
@@ -10,13 +10,9 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os"
-	"path/filepath"
-	"strings"
 )
 
-// fotos de perfil: se guardan en uploads/pfp y en la base va la ruta publica
-const pfpDir = "uploads/pfp"
+// fotos de perfil: se suben a Supabase Storage (bucket pfp) y en la base va su URL publica
 const maxPhotoSize = 5 << 20 // 5 MB
 
 // solo formatos de foto comunes. El tipo se detecta por el contenido del
@@ -93,13 +89,9 @@ func profilePhotoHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	fileName := fmt.Sprintf("%d_%s%s", userID, hex.EncodeToString(b), ext)
 
-	if err := os.MkdirAll(pfpDir, 0755); err != nil {
-		log.Println("error creating photo dir:", err)
-		fail("save")
-		return
-	}
-	if err := os.WriteFile(filepath.Join(pfpDir, fileName), content, 0644); err != nil {
-		log.Println("error saving photo:", err)
+	photoURL, err := uploadPublic(r.Context(), pfpBucket, fileName, http.DetectContentType(content), content)
+	if err != nil {
+		log.Println("error uploading photo:", err)
 		fail("save")
 		return
 	}
@@ -111,32 +103,23 @@ func profilePhotoHandler(w http.ResponseWriter, r *http.Request) {
 		   FROM usuario old
 		  WHERE u.id_usuario = $2 AND old.id_usuario = u.id_usuario
 		  RETURNING old.pfp_usuario`,
-		"/"+pfpDir+"/"+fileName, userID,
+		photoURL, userID,
 	).Scan(&oldPhoto)
 	if err != nil {
 		log.Println("error updating photo:", err)
-		os.Remove(filepath.Join(pfpDir, fileName))
+		if err := deletePublic(context.Background(), pfpBucket, photoURL); err != nil {
+			log.Println("error deleting unused photo:", err)
+		}
 		fail("save")
 		return
 	}
 
 	// borrar la foto anterior si era una de las que subimos nosotros
-	if oldPhoto != nil && strings.HasPrefix(*oldPhoto, "/"+pfpDir+"/") {
-		os.Remove(filepath.Join(pfpDir, filepath.Base(*oldPhoto)))
+	if oldPhoto != nil {
+		if err := deletePublic(context.Background(), pfpBucket, *oldPhoto); err != nil {
+			log.Println("error deleting old photo:", err)
+		}
 	}
 
 	http.Redirect(w, r, "/profile", http.StatusSeeOther)
-}
-
-// sirve archivos sin mostrar el listado de la carpeta
-func noDirListing(h http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// despues de StripPrefix, la raiz ("/uploads/") llega como ""
-		if r.URL.Path == "" || strings.HasSuffix(r.URL.Path, "/") {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		h.ServeHTTP(w, r)
-	})
 }

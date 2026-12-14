@@ -1,5 +1,5 @@
 // Login, registro y logout.
-package main
+package app
 
 import (
 	"context"
@@ -71,7 +71,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := startSession(w, userID); err != nil {
+	if err := startSession(w, r, userID); err != nil {
 		log.Println("error starting session:", err)
 		authError(w, r, "login", username, "Something went wrong, please try again.")
 		return
@@ -98,7 +98,7 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := startSession(w, userID); err != nil {
+	if err := startSession(w, r, userID); err != nil {
 		log.Println("error starting session:", err)
 		authError(w, r, "register", username, "Something went wrong, please try again.")
 		return

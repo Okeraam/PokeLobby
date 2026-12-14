@@ -1,5 +1,5 @@
 // Conexion a la base de datos: un pool que se abre una vez al arrancar el servidor.
-package main
+package app
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -28,9 +29,17 @@ func openDB() error {
 	if err != nil {
 		return err
 	}
-	// el Session Pooler de Supabase tiene pocas conexiones en el plan gratis
+	// el pooler de Supabase tiene pocas conexiones en el plan gratis
 	config.MaxConns = 10
 	config.MaxConnIdleTime = 5 * time.Minute
+	if os.Getenv("VERCEL") != "" {
+		// en Vercel hay varias copias del servidor a la vez: pocas conexiones por copia
+		config.MaxConns = 3
+		config.MaxConnIdleTime = time.Minute
+	}
+	// el Transaction Pooler (puerto 6543) no soporta prepared statements con nombre;
+	// este modo no los usa y funciona con los dos poolers
+	config.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
 
 	db, err = pgxpool.NewWithConfig(context.Background(), config)
 	if err != nil {

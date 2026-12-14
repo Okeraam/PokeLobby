@@ -1,5 +1,5 @@
 // Datos que se le pasan a las plantillas.
-package main
+package app
 
 type PokeBox struct {
 	PID          int

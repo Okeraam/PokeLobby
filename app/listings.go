@@ -1,5 +1,5 @@
 // Acciones del Market y de Trade: comprar, publicar y cancelar publicaciones.
-package main
+package app
 
 import (
 	"context"

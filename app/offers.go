@@ -1,5 +1,5 @@
 // Propuestas de intercambio: ofrecer un Pokemon a un trade y responder ofertas.
-package main
+package app
 
 import (
 	"context"

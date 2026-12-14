@@ -1,0 +1,9 @@
+# Vercel solo necesita go.mod, embed.go, app/, api/ y las carpetas embebidas
+# (templates/, static/, resources/). Lo demas no se sube.
+.env
+uploads/
+db/
+__pycache__/
+rotation.py
+requirements.txt
+*.exe

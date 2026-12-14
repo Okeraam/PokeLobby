@@ -1,5 +1,5 @@
 // Mensajes de un solo uso ("flash") que se muestran despues de una accion.
-package main
+package app
 
 import (
 	"encoding/base64"

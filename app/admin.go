@@ -1,6 +1,6 @@
 // Panel de administrador: monedas de los jugadores, generar Pokemon y quitar publicaciones.
 // Cada accion pasa por una funcion admin_* de la base, que vuelve a revisar que sea admin.
-package main
+package app
 
 import (
 	"context"

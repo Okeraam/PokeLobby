@@ -1,5 +1,5 @@
 // Paginas de Market (ventas) y Trade (intercambios).
-package main
+package app
 
 import (
 	"context"

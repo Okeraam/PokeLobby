@@ -1,11 +1,13 @@
 // Carga de plantillas y render de paginas.
-package main
+package app
 
 import (
 	"bytes"
 	"html/template"
 	"log"
 	"net/http"
+
+	"pokelobby"
 )
 
 var templates = map[string]*template.Template{}
@@ -42,7 +44,7 @@ var templateFuncs = template.FuncMap{
 func init() {
 	for _, page := range pageFiles {
 		tmpl := template.Must(template.New("layout.html").Funcs(templateFuncs).
-			ParseFiles("templates/layout.html", "templates/"+page))
+			ParseFS(pokelobby.Files, "templates/layout.html", "templates/"+page))
 		templates[page] = tmpl
 	}
 }

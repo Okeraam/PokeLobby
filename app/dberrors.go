@@ -1,5 +1,5 @@
 // Traduce los errores de la base (en espanol) a mensajes en ingles para el usuario.
-package main
+package app
 
 import (
 	"errors"
