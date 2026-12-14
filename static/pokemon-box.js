@@ -29,6 +29,30 @@ function pokelobbySelectPokemon(slot) {
         spriteBox.appendChild(placeholder);
     }
 
+    // si esta publicado, se dice como (venta o trade)
+    var listingId = slot.dataset.listingId || "0";
+    var listing = document.getElementById("detail-listing");
+    if (listingId !== "0") {
+        listing.textContent = slot.dataset.listingType === "venta"
+            ? "For sale: " + slot.dataset.listingPrice + " pc"
+            : "Up for trade for: " + slot.dataset.listingWanted;
+        listing.classList.remove("hidden");
+    } else {
+        listing.classList.add("hidden");
+    }
+
+    // acciones (solo existen en la caja propia): vender/tradear o cancelar
+    var actions = document.getElementById("detail-actions");
+    if (actions) {
+        actions.querySelectorAll(".action-pid").forEach(function (input) {
+            input.value = pid;
+        });
+        document.getElementById("cancel-listing-id").value = listingId;
+        document.getElementById("action-listed").classList.toggle("hidden", listingId === "0");
+        document.getElementById("action-new").classList.toggle("hidden", listingId !== "0");
+        actions.classList.remove("hidden");
+    }
+
     document.getElementById("detail-empty").classList.add("hidden");
     document.getElementById("detail-filled").classList.remove("hidden");
 

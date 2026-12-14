@@ -30,44 +30,67 @@ load_dotenv()
 
 ZONA_HORARIA = os.getenv("SHOP_TZ", "America/Mexico_City")
 
-ARTICULOS_POR_ROTACION = 6
-PROBABILIDAD_SHINY = 0.05       
-STOCK_NORMAL = 10              
+PROBABILIDAD_SHINY = 0.05
 STOCK_SHINY = 3
 LIMITE_POR_USUARIO = 1
 REVISAR_CADA_MINUTOS = 10
 
+# Cada rotacion trae Pokemon de todos los niveles para que la tienda quede
+# balanceada: siempre hay algo barato y siempre hay algo para ahorrar.
+#   (nombre, stats minimos, stats maximos, cuantos salen, stock)
+NIVELES = [
+    ("comun",      0,   399, 2, 10),
+    ("intermedio", 400, 499, 2, 8),
+    ("fuerte",     500, 579, 1, 5),
+    ("elite",      580, 999, 1, 3),   # pseudo-legendarios y legendarios
+]
+
+# Formula de precio (ver precio_tienda)
+STATS_MIN = 180      # los mas debiles (Sunkern, Wishiwashi...)
+STATS_MAX = 720      # Arceus
+PRECIO_MIN = 100
+PRECIO_MAX = 1500
+CURVA = 1.6          # > 1: los debiles suben poco y los fuertes un poco mas
+MULTIPLICADOR_SHINY = 2.5
+VARIACION_DIARIA = 0.05  # +-5%
+
+
+def precio_base(total_stats):
+    """
+    Precio de un Pokemon segun sus stats, sin shiny ni variacion.
+
+        t      = (total_stats - 180) / (720 - 180)     -> 0 a 1
+        precio = 100 + 1400 * t ^ 1.6                  -> 100 a 1,500
+
+    Es una curva suave con piso y techo: el mas debil cuesta 100 y el mas
+    fuerte 1,500 (15 veces mas, antes eran 36). La potencia 1.6 hace que
+    subir de stats valga mas entre los fuertes, sin dispararse:
+
+        total_stats  ejemplo      precio   dias de recompensas (400/dia)
+        200          Magikarp        110   < 1
+        320          Pikachu         260   < 1
+        405          Ivysaur         440   ~ 1
+        534          Charizard       810   ~ 2
+        600          Dragonite     1,040   ~ 2.5
+        680          Mewtwo        1,340   ~ 3.5
+        720          Arceus        1,500   ~ 4
+    """
+    t = (total_stats - STATS_MIN) / (STATS_MAX - STATS_MIN)
+    t = min(max(t, 0.0), 1.0)
+    return PRECIO_MIN + (PRECIO_MAX - PRECIO_MIN) * t ** CURVA
+
 
 def precio_tienda(total_stats, es_shiny):
     """
-    Precio con el que aparece un Pokemon en la Daily Shop.
-
-        precio = 100 * 2 ^ ((total_stats - 200) / 100)
-
-    Cada 100 puntos de stats el precio se duplica, asi los fuertes cuestan
-    bastante mas que los debiles sin que los debiles salgan regalados:
-
-        total_stats  ejemplo       precio aprox.
-        200          Magikarp        100
-        320          Pikachu         230
-        405          Ivysaur         410
-        534          Charizard     1,010
-        600          Dragonite     1,600
-        680          Mewtwo        2,790
-        720          Arceus        3,620
-
-    Como un jugador gana 400 monedas al dia (100 cada 6 h), uno comun se
-    compra el mismo dia y un legendario cuesta ahorrar ~1 semana.
-
-    - Shiny: x3.
-    - Variacion diaria aleatoria de +-10% para que no siempre cueste igual.
-    - Minimo 50 y redondeado a multiplos de 5.
+    Precio con el que aparece un Pokemon en la Daily Shop:
+    precio_base, x2.5 si es shiny, +-5% al azar para que no siempre cueste
+    igual, redondeado a multiplos de 10.
     """
-    precio = 100 * 2 ** ((total_stats - 200) / 100)
+    precio = precio_base(total_stats)
     if es_shiny:
-        precio *= 3
-    precio *= random.uniform(0.9, 1.1)
-    return max(50, int(round(precio / 5)) * 5)
+        precio *= MULTIPLICADOR_SHINY
+    precio *= random.uniform(1 - VARIACION_DIARIA, 1 + VARIACION_DIARIA)
+    return max(PRECIO_MIN, int(round(precio / 10)) * 10)
 
 
 def conectar():
@@ -104,23 +127,30 @@ def asegurar_rotacion(conexion, dias_desde_hoy):
         if cursor.fetchone():
             return
 
-        # Se evita repetir los Pokemon de la rotacion anterior
-        cursor.execute(
-            """
-            SELECT p.id_pokemon, p.total_stats
-              FROM pokemon p
-             WHERE p.total_stats IS NOT NULL
-               AND p.id_pokemon NOT IN (
-                     SELECT t.id_pokemon
-                       FROM tienda_diaria t
-                       JOIN rotacion_tienda r ON r.id_rotacion = t.id_rotacion
-                      WHERE r.fecha_fin = %s)
-             ORDER BY random()
-             LIMIT %s
-            """,
-            (inicio, ARTICULOS_POR_ROTACION),
-        )
-        elegidos = cursor.fetchall()
+        # Se eligen Pokemon de cada nivel (ver NIVELES), sin repetir los de
+        # la rotacion anterior. Lista de (id_pokemon, total_stats, stock)
+        elegidos = []
+        for nombre, stats_min, stats_max, cantidad, stock in NIVELES:
+            cursor.execute(
+                """
+                SELECT p.id_pokemon, p.total_stats
+                  FROM pokemon p
+                 WHERE p.total_stats BETWEEN %s AND %s
+                   AND p.id_pokemon NOT IN (
+                         SELECT t.id_pokemon
+                           FROM tienda_diaria t
+                           JOIN rotacion_tienda r ON r.id_rotacion = t.id_rotacion
+                          WHERE r.fecha_fin = %s)
+                 ORDER BY random()
+                 LIMIT %s
+                """,
+                (stats_min, stats_max, inicio, cantidad),
+            )
+            filas = cursor.fetchall()
+            if len(filas) < cantidad:
+                print(f"Aviso: solo hay {len(filas)} Pokemon de nivel {nombre}")
+            elegidos += [(id_pokemon, total_stats, stock) for id_pokemon, total_stats in filas]
+
         if not elegidos:
             print("No hay Pokemon con total_stats en la tabla pokemon, no se creo la rotacion")
             conexion.rollback()
@@ -132,7 +162,7 @@ def asegurar_rotacion(conexion, dias_desde_hoy):
         )
         id_rotacion = cursor.fetchone()[0]
 
-        for id_pokemon, total_stats in elegidos:
+        for id_pokemon, total_stats, stock in elegidos:
             es_shiny = random.random() < PROBABILIDAD_SHINY
             cursor.execute(
                 """
@@ -144,7 +174,7 @@ def asegurar_rotacion(conexion, dias_desde_hoy):
                     id_pokemon,
                     es_shiny,
                     precio_tienda(total_stats, es_shiny),
-                    STOCK_SHINY if es_shiny else STOCK_NORMAL,
+                    min(stock, STOCK_SHINY) if es_shiny else stock,
                     LIMITE_POR_USUARIO,
                 ),
             )

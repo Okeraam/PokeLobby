@@ -1,0 +1,72 @@
+{{/*
+Ofertas de intercambio: las que otros hicieron a mis trades (aceptar o
+rechazar) y las que yo hice (retirar mientras sigan pendientes).
+*/}}
+
+{{define "content"}}
+<h2>Received offers</h2>
+<div id="market-listings">
+    {{range .ReceivedOffers}}
+    <div class="listing-card">
+        <div class="listing-sprite">
+            {{if .OfferedSprite}}
+            <img src="{{.OfferedSprite}}" alt="{{.OfferedName}}">
+            {{else}}
+            <span class="sprite-placeholder" aria-hidden="true"></span>
+            {{end}}
+        </div>
+        <div class="listing-info">
+            <p><a href="/profile?user={{.User}}">{{.User}}</a> offers: {{.OfferedName}}{{if .OfferedShiny}} (shiny){{end}}</p>
+            <p>Total stats: {{.OfferedStats}}</p>
+            <p>For your: {{.TradeName}}{{if .TradeShiny}} (shiny){{end}}</p>
+        </div>
+        <div class="listing-action offer-actions">
+            <form action="/offers/accept" method="post">
+                <input type="hidden" name="id_propuesta" value="{{.ID}}">
+                <button type="submit" class="buy-button">Accept</button>
+            </form>
+            <form action="/offers/reject" method="post">
+                <input type="hidden" name="id_propuesta" value="{{.ID}}">
+                <button type="submit" class="buy-button">Reject</button>
+            </form>
+        </div>
+    </div>
+    {{end}}
+
+    {{if not .ReceivedOffers}}
+    <p id="market-empty">Nobody has made an offer on your trades yet.</p>
+    {{end}}
+</div>
+
+<h2>Sent offers</h2>
+<div id="market-listings">
+    {{range .SentOffers}}
+    <div class="listing-card">
+        <div class="listing-sprite">
+            {{if .TradeSprite}}
+            <img src="{{.TradeSprite}}" alt="{{.TradeName}}">
+            {{else}}
+            <span class="sprite-placeholder" aria-hidden="true"></span>
+            {{end}}
+        </div>
+        <div class="listing-info">
+            <p>You offered: {{.OfferedName}}{{if .OfferedShiny}} (shiny){{end}}</p>
+            <p>For: {{.TradeName}}{{if .TradeShiny}} (shiny){{end}} from <a href="/profile?user={{.User}}">{{.User}}</a></p>
+            <p>Status: <span class="offer-status offer-{{.Status}}">{{offerStatus .Status}}</span></p>
+        </div>
+        <div class="listing-action">
+            {{if eq .Status "pendiente"}}
+            <form action="/offers/cancel" method="post">
+                <input type="hidden" name="id_propuesta" value="{{.ID}}">
+                <button type="submit" class="buy-button">Withdraw</button>
+            </form>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+
+    {{if not .SentOffers}}
+    <p id="market-empty">You haven't made any offers this week. <a href="/trade">Browse trades</a></p>
+    {{end}}
+</div>
+{{end}}

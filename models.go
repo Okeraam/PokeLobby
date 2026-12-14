@@ -8,6 +8,12 @@ type PokeBox struct {
 	Shiny        bool
 	SpriteURL    string
 	BoxSpriteURL string
+
+	// publicacion activa de este Pokemon (ListingID = 0 si no esta publicado)
+	ListingID     int
+	ListingType   string // "venta" o "intercambio"
+	ListingPrice  int
+	ListingWanted string
 }
 
 type ShopItem struct {
@@ -18,6 +24,7 @@ type ShopItem struct {
 	SpriteURL string
 	Stock     *int // nil = ilimitado
 	SoldOut   bool
+	Bought    bool // el usuario ya llego al limite de compra de este articulo
 }
 
 type PageData struct {
@@ -26,6 +33,17 @@ type PageData struct {
 	LoggedIn bool
 	Username string
 	Coins    int
+
+	// mensaje de exito o error de la accion anterior
+	FlashKind string // "success" o "error"
+	FlashMsg  string
+
+	// modal de login/register que se abre solo despues de un error
+	AuthMode     string // "login", "register" o "" (cerrado)
+	AuthError    string
+	AuthUsername string
+
+	PendingOffers int // ofertas recibidas sin responder
 
 	// recompensa de 100 monedas cada 6 horas
 	CanClaim  bool
@@ -39,6 +57,7 @@ type PageData struct {
 	PhotoError      string // mensaje si fallo el cambio de foto
 	Box             []PokeBox
 	EmptySlots      int
+	PokemonNames    []string // para autocompletar el Pokemon pedido al publicar un trade
 
 	// estons para market
 	Listings       []MarketListing
@@ -52,8 +71,17 @@ type PageData struct {
 	TradeFilterWanted string
 	TradeFilterShiny  string
 
+	// pagina para ofrecer un Pokemon a un trade
+	OfferTrade      TradeListing
+	OfferCandidates []PokeBox
+
+	// pagina de ofertas
+	ReceivedOffers []Offer
+	SentOffers     []Offer
+
 	//pues pa la deili chop gg
-	DailyShop []ShopItem
+	DailyShop    []ShopItem
+	NextRotation string
 }
 
 type MarketListing struct {
@@ -74,4 +102,23 @@ type TradeListing struct {
 	Owner     string
 	Shiny     bool
 	SpriteURL string
+}
+
+// propuesta de intercambio: un Pokemon ofrecido a cambio del de una publicacion
+type Offer struct {
+	ID     int // id_propuesta
+	Status string
+
+	// el Pokemon de la publicacion (lo que se pide a cambio)
+	TradeName   string
+	TradeShiny  bool
+	TradeSprite string
+
+	// el Pokemon ofrecido
+	OfferedName   string
+	OfferedShiny  bool
+	OfferedSprite string
+	OfferedStats  int
+
+	User string // quien ofrece (recibidas) o el dueño del trade (enviadas)
 }

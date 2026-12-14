@@ -29,14 +29,24 @@
         <div class="listing-info">
             <p>Name: {{.Name}}</p>
             <p>PID: {{.PID}}</p>
-            <p>Price: {{.Price}}</p>
+            <p>Price: {{.Price}} pc</p>
+            <p>Shiny: {{if .Shiny}}Yes{{else}}No{{end}}</p>
             <p>Owner: <a href="/profile?user={{.Owner}}">{{.Owner}}</a></p>
         </div>
         <div class="listing-action">
-            <form action="/buy" method="post">
+            {{if and $.LoggedIn (eq .Owner $.Username)}}
+            <form action="/listing/cancel" method="post">
                 <input type="hidden" name="id_publicacion" value="{{.ID}}">
+                <input type="hidden" name="next" value="{{$.Path}}">
+                <button type="submit" class="buy-button">Cancel</button>
+            </form>
+            {{else}}
+            <form action="/market/buy" method="post">
+                <input type="hidden" name="id_publicacion" value="{{.ID}}">
+                <input type="hidden" name="next" value="{{$.Path}}">
                 <button type="submit" class="buy-button">Buy</button>
             </form>
+            {{end}}
         </div>
     </div>
     {{end}}

@@ -23,7 +23,7 @@ func indexHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println("error connecting to the db:", err)
 	} else {
 		defer conn.Close(context.Background())
-		loadSession(r, conn, &data)
+		loadSession(w, r, conn, &data)
 	}
 
 	render(w, "index.html", data)

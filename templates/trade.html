@@ -31,14 +31,23 @@ pokemon, sin precio). Usa el sidebar por defecto del layout.
         <div class="listing-info">
             <p>Name: {{.Name}}</p>
             <p>PID: {{.PID}}</p>
+            <p>Shiny: {{if .Shiny}}Yes{{else}}No{{end}}</p>
             <p>Wanted: {{.Wanted}}</p>
             <p>Owner: <a href="/profile?user={{.Owner}}">{{.Owner}}</a></p>
         </div>
         <div class="listing-action">
-            <form action="/trade-offer" method="post">
+            {{if and $.LoggedIn (eq .Owner $.Username)}}
+            <form action="/listing/cancel" method="post">
                 <input type="hidden" name="id_publicacion" value="{{.ID}}">
+                <input type="hidden" name="next" value="{{$.Path}}">
+                <button type="submit" class="buy-button">Cancel</button>
+            </form>
+            {{else}}
+            <form action="/trade/offer" method="get">
+                <input type="hidden" name="id" value="{{.ID}}">
                 <button type="submit" class="buy-button">Trade</button>
             </form>
+            {{end}}
         </div>
     </div>
     {{end}}

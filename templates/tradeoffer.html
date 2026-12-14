@@ -1,0 +1,59 @@
+{{/*
+Pagina para ofrecer un Pokemon a un trade: arriba el trade y abajo los
+Pokemon propios que cumplen lo que se pide.
+*/}}
+
+{{define "content"}}
+{{with .OfferTrade}}
+<h2>Make an offer</h2>
+<div class="listing-card">
+    <div class="listing-sprite">
+        {{if .SpriteURL}}
+        <img src="{{.SpriteURL}}" alt="{{.Name}}">
+        {{else}}
+        <span class="sprite-placeholder" aria-hidden="true"></span>
+        {{end}}
+    </div>
+    <div class="listing-info">
+        <p>Name: {{.Name}}</p>
+        <p>Shiny: {{if .Shiny}}Yes{{else}}No{{end}}</p>
+        <p>Wanted: {{.Wanted}}</p>
+        <p>Owner: <a href="/profile?user={{.Owner}}">{{.Owner}}</a></p>
+    </div>
+</div>
+{{end}}
+
+<h2>Your Pok&eacute;mon that match</h2>
+<div id="market-listings">
+    {{range .OfferCandidates}}
+    <div class="listing-card">
+        <div class="listing-sprite">
+            {{if .SpriteURL}}
+            <img src="{{.SpriteURL}}" alt="{{.Name}}">
+            {{else}}
+            <span class="sprite-placeholder" aria-hidden="true"></span>
+            {{end}}
+        </div>
+        <div class="listing-info">
+            <p>Name: {{.Name}}</p>
+            <p>Total stats: {{.TotalStats}}</p>
+            <p>Shiny: {{if .Shiny}}Yes{{else}}No{{end}}</p>
+        </div>
+        <div class="listing-action">
+            <form action="/trade/offer" method="post">
+                <input type="hidden" name="id_publicacion" value="{{$.OfferTrade.ID}}">
+                <input type="hidden" name="id_existencia" value="{{.PID}}">
+                <button type="submit" class="buy-button">Offer</button>
+            </form>
+        </div>
+    </div>
+    {{end}}
+
+    {{if not .OfferCandidates}}
+    <p id="market-empty">
+        You don't have a {{.OfferTrade.Wanted}} to offer (or you already offered it).
+        <a href="/trade">Back to trades</a>
+    </p>
+    {{end}}
+</div>
+{{end}}

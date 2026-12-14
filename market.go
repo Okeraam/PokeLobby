@@ -29,7 +29,7 @@ func marketHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.Close(context.Background())
 
-	loadSession(r, conn, &data)
+	loadSession(w, r, conn, &data)
 
 	// los filtros vacios (o invalidos) llegan como NULL y no filtran nada
 	rows, err := conn.Query(
@@ -88,7 +88,7 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.Close(context.Background())
 
-	loadSession(r, conn, &data)
+	loadSession(w, r, conn, &data)
 
 	rows, err := conn.Query(
 		context.Background(),
@@ -117,13 +117,7 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "error loading the trades", http.StatusInternalServerError)
 			return
 		}
-		if wantedShiny != nil {
-			if *wantedShiny {
-				t.Wanted += " (shiny)"
-			} else {
-				t.Wanted += " (no shiny)"
-			}
-		}
+		t.Wanted += shinySuffix(wantedShiny)
 		data.Trades = append(data.Trades, t)
 	}
 	if err := rows.Err(); err != nil {
@@ -133,6 +127,17 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render(w, "trade.html", data)
+}
+
+// texto que se agrega al Pokemon pedido segun pedido_shiny (NULL = da igual)
+func shinySuffix(wantedShiny *bool) string {
+	if wantedShiny == nil {
+		return ""
+	}
+	if *wantedShiny {
+		return " (shiny)"
+	}
+	return " (no shiny)"
 }
 
 // helpers para los filtros: un valor vacio o invalido se vuelve nil (NULL)

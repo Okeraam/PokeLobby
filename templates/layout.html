@@ -57,6 +57,10 @@
                     <img src="/resources/pikachu.png" alt="Pikachu" id="logo-pikachu">
                 </div>
 
+                {{if .FlashMsg}}
+                <div class="flash flash-{{.FlashKind}}" role="status">{{.FlashMsg}}</div>
+                {{end}}
+
                 {{block "content" .}}{{end}}
 
                 <hr class="footer-hr">
@@ -70,7 +74,7 @@
     </div>
 
     {{if not .LoggedIn}}
-    <div id="auth-modal-overlay" class="hidden">
+    <div id="auth-modal-overlay" {{if not .AuthMode}}class="hidden"{{end}} data-open="{{.AuthMode}}">
         <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
             <div class="auth-modal-titlebar">
                 <span id="auth-modal-title">Login</span>
@@ -79,12 +83,16 @@
 
             <div class="auth-modal-body">
                 <form id="login-form" class="auth-form" action="/login" method="post">
-
+                    <input type="hidden" name="next" value="{{.Path}}">
+                    {{if and (eq .AuthMode "login") .AuthError}}
+                    <p class="auth-error" role="alert">{{.AuthError}}</p>
+                    {{end}}
                     <label>Username
-                        <input type="text" name="username" autocomplete="username">
+                        <input type="text" name="username" autocomplete="username" required
+                            {{if eq .AuthMode "login"}}value="{{.AuthUsername}}"{{end}}>
                     </label>
                     <label>Password
-                        <input type="password" name="password" autocomplete="current-password">
+                        <input type="password" name="password" autocomplete="current-password" required>
                     </label>
                     <button type="submit" class="auth-submit">Login</button>
                     <p class="auth-switch">Don't have an account?
@@ -93,14 +101,21 @@
                 </form>
 
                 <form id="register-form" class="auth-form hidden" action="/register" method="post">
+                    <input type="hidden" name="next" value="{{.Path}}">
+                    {{if and (eq .AuthMode "register") .AuthError}}
+                    <p class="auth-error" role="alert">{{.AuthError}}</p>
+                    {{end}}
                     <label>Username
-                        <input type="text" name="username" autocomplete="username">
+                        <input type="text" name="username" autocomplete="username" required
+                            minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"
+                            title="3 to 20 characters: letters, numbers or _"
+                            {{if eq .AuthMode "register"}}value="{{.AuthUsername}}"{{end}}>
                     </label>
                     <label>Password
-                        <input type="password" name="password" autocomplete="new-password">
+                        <input type="password" name="password" autocomplete="new-password" required minlength="6" maxlength="72">
                     </label>
                     <label>Confirm password
-                        <input type="password" name="confirm_password" autocomplete="new-password">
+                        <input type="password" name="confirm_password" autocomplete="new-password" required>
                     </label>
                     <button type="submit" class="auth-submit">Register</button>
                     <p class="auth-switch">Already have an account?
@@ -124,5 +139,8 @@
     <a href="/market">Market</a>
     <a href="/trade">Trade</a>
     <a href="/dailyshop">Daily Shop</a>
+    {{if .LoggedIn}}
+    <a href="/offers">Offers{{if .PendingOffers}} <span class="nav-badge">{{.PendingOffers}}</span>{{end}}</a>
+    {{end}}
 </nav>
 {{end}}

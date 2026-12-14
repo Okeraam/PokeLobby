@@ -1,7 +1,10 @@
 {{define "content"}}
+{{if .NextRotation}}
+<p class="shop-rotation">New Pok&eacute;mon in {{.NextRotation}} &middot; 1 of each per player</p>
+{{end}}
 <div id="daily-shop-grid">
     {{range .DailyShop}}
-    <div class="shop-item">
+    <div class="shop-item{{if .Shiny}} shop-item-shiny{{end}}">
         <p class="shop-item-price">{{.Price}} pc</p>
         <div class="shop-item-sprite">
             {{if .SpriteURL}}
@@ -10,13 +13,17 @@
             <span class="sprite-placeholder" aria-hidden="true"></span>
             {{end}}
         </div>
-        {{if .SoldOut}}
+        <p class="shop-item-name">{{.Name}}{{if .Shiny}} &#9733;{{end}}</p>
+        {{if .Bought}}
+        <p class="shop-item-price">Purchased</p>
+        {{else if .SoldOut}}
         <p class="shop-item-price">Sold out</p>
         {{else}}
         <form action="/dailyshop/buy" method="post">
             <input type="hidden" name="id_tienda" value="{{.ID}}">
             <button type="submit" class="shop-buy-link">Buy</button>
         </form>
+        {{if .Stock}}<p class="shop-item-stock">{{.Stock}} left</p>{{end}}
         {{end}}
     </div>
     {{end}}

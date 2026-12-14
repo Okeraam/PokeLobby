@@ -36,8 +36,10 @@
 {{else}}
 <div id="pokemon-box">
     {{range .Box}}
-    <div class="box-slot" tabindex="0" role="button" data-pid="{{.PID}}" data-name="{{.Name}}"
+    <div class="box-slot{{if .ListingID}} box-slot-listed{{end}}" tabindex="0" role="button" data-pid="{{.PID}}" data-name="{{.Name}}"
         data-stats="{{.TotalStats}}" data-shiny="{{.Shiny}}" data-sprite="{{.SpriteURL}}"
+        data-listing-id="{{.ListingID}}" data-listing-type="{{.ListingType}}"
+        data-listing-price="{{.ListingPrice}}" data-listing-wanted="{{.ListingWanted}}"
         onclick="pokelobbySelectPokemon(this)" onkeydown="if(event.key==='Enter'){pokelobbySelectPokemon(this)}">
         {{if .BoxSpriteURL}}
         <img src="{{.BoxSpriteURL}}" alt="{{.Name}}">
@@ -64,9 +66,48 @@
             <p id="detail-pid">PID:</p>
             <p id="detail-stats">Total stats:</p>
             <p id="detail-shiny">Shiny:</p>
+            <p id="detail-listing" class="hidden"></p>
         </div>
     </div>
 </div>
+
+{{if .IsOwnProfile}}
+{{/* acciones sobre el Pokemon seleccionado; pokemon-box.js llena los id_existencia */}}
+<div id="detail-actions" class="hidden">
+    <div id="action-listed" class="hidden">
+        <form action="/listing/cancel" method="post" class="detail-form">
+            <input type="hidden" name="id_publicacion" id="cancel-listing-id">
+            <input type="hidden" name="next" value="/profile">
+            <button type="submit" class="buy-button">Cancel listing</button>
+        </form>
+    </div>
+    <div id="action-new">
+        <form action="/market/sell" method="post" class="detail-form">
+            <input type="hidden" name="id_existencia" class="action-pid">
+            <label>Sell for
+                <input type="number" name="price" min="1" placeholder="price" required>
+                pc
+            </label>
+            <button type="submit" class="buy-button">Sell</button>
+        </form>
+        <form action="/trade/publish" method="post" class="detail-form">
+            <input type="hidden" name="id_existencia" class="action-pid">
+            <label>Trade for
+                <input type="text" name="wanted" list="pokemon-names" placeholder="Pok&eacute;mon" required>
+            </label>
+            <select name="wanted_shiny" aria-label="Shiny">
+                <option value="">Any</option>
+                <option value="yes">Shiny</option>
+                <option value="no">Not shiny</option>
+            </select>
+            <button type="submit" class="buy-button">Trade</button>
+        </form>
+    </div>
+</div>
+<datalist id="pokemon-names">
+    {{range .PokemonNames}}<option value="{{.}}">{{end}}
+</datalist>
+{{end}}
 {{end}}
 {{end}}
 

@@ -637,6 +637,16 @@ hr {
     background-color: #FFFFFF;
 }
 
+.auth-error {
+    margin: 0 0 12px 0;
+    padding: 6px 8px;
+    border: 2px groove #999999;
+    background-color: #FFDDDD;
+    color: #990000;
+    font-size: 13px;
+    font-weight: bold;
+}
+
 .auth-submit {
     display: block;
     width: 100%;
@@ -675,4 +685,125 @@ hr {
 
 .logout-form {
     margin: 0;
+}
+/* ---------- Mensajes despues de una accion (flash) ---------- */
+
+.flash {
+    max-width: 620px;
+    margin: 0 0 15px 0;
+    padding: 8px 12px;
+    border: 2px groove #999999;
+    font-weight: bold;
+}
+
+.flash-success {
+    background-color: #DDFFDD;
+    color: #005500;
+}
+
+.flash-error {
+    background-color: #FFDDDD;
+    color: #990000;
+}
+
+/* numero de ofertas pendientes junto a "Offers" en el menu */
+.nav-badge {
+    background-color: #CC0000;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 0 6px;
+    border-radius: 8px;
+}
+
+/* ---------- Perfil: vender / tradear el Pokemon seleccionado ---------- */
+
+/* marca en la caja los Pokemon que estan publicados */
+.box-slot-listed {
+    outline: 2px dashed #CC8800;
+    outline-offset: -4px;
+}
+
+#detail-listing {
+    color: #CC6600;
+    font-weight: bold;
+}
+
+#detail-actions {
+    max-width: 480px;
+    margin-top: 10px;
+    background-color: #DDDDDD;
+    border: 2px groove #999999;
+    padding: 10px 15px;
+}
+
+.detail-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+}
+
+.detail-form input[type="number"],
+.detail-form input[type="text"],
+.detail-form select {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 14px;
+    padding: 3px 6px;
+    border: 2px inset #FFFFFF;
+    background-color: #FFFFFF;
+}
+
+.detail-form input[type="number"] {
+    width: 90px;
+}
+
+.detail-form input[type="text"] {
+    width: 140px;
+}
+
+/* ---------- Ofertas ---------- */
+
+.offer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.offer-status {
+    font-weight: bold;
+}
+
+.offer-aceptada {
+    color: #007700;
+}
+
+.offer-rechazada,
+.offer-cancelada {
+    color: #990000;
+}
+
+/* ---------- Daily Shop: extras ---------- */
+
+.shop-rotation {
+    font-style: italic;
+    color: #555555;
+}
+
+.shop-item-name {
+    margin: 0 0 4px 0;
+    font-size: 15px;
+    text-transform: capitalize;
+}
+
+.shop-item-shiny .shop-item-sprite {
+    border-color: #CC9900;
+    background-color: #FFF6D5;
+}
+
+.shop-item-stock {
+    margin: 4px 0 0 0;
+    font-size: 13px;
+    color: #555555;
 }

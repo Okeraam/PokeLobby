@@ -65,8 +65,19 @@ func endSession(w http.ResponseWriter, r *http.Request) {
 }
 
 // llena los datos de la barra de arriba con el usuario de la sesion
-func loadSession(r *http.Request, conn *pgx.Conn, data *PageData) {
+// y el mensaje pendiente de la accion anterior
+func loadSession(w http.ResponseWriter, r *http.Request, conn *pgx.Conn, data *PageData) {
 	data.Path = r.URL.RequestURI()
+	popFlash(w, r, data)
+
+	// despues de un login/registro fallido se vuelve a abrir el modal con el error adentro
+	if mode := r.URL.Query().Get("auth"); mode == "login" || mode == "register" {
+		data.AuthMode = mode
+		data.AuthUsername = r.URL.Query().Get("auth_user")
+		if data.FlashKind == "error" {
+			data.AuthError, data.FlashKind, data.FlashMsg = data.FlashMsg, "", ""
+		}
+	}
 
 	userID, ok := sessionUserID(r)
 	if !ok {
@@ -79,10 +90,14 @@ func loadSession(r *http.Request, conn *pgx.Conn, data *PageData) {
 	err := conn.QueryRow(
 		context.Background(),
 		`SELECT nombre_usuario, monedas,
-		        GREATEST(EXTRACT(EPOCH FROM fn_proxima_recompensa(id_usuario::int) - now()), 0)::int
+		        GREATEST(EXTRACT(EPOCH FROM fn_proxima_recompensa(id_usuario::int) - now()), 0)::int,
+		        -- ofertas pendientes a mis trades, para el aviso del menu
+		        (SELECT count(*) FROM propuesta_intercambio pr
+		           JOIN publicacion pu ON pu.id_publicacion = pr.id_publicacion
+		          WHERE pu.id_usuario_publicador = usuario.id_usuario AND pr.estado = 'pendiente')
 		   FROM usuario WHERE id_usuario = $1`,
 		userID,
-	).Scan(&data.Username, &data.Coins, &secondsLeft)
+	).Scan(&data.Username, &data.Coins, &secondsLeft, &data.PendingOffers)
 	if err != nil {
 		if err != pgx.ErrNoRows {
 			log.Println("error loading session user:", err)
@@ -104,4 +119,13 @@ func safeNext(next string) string {
 		return next
 	}
 	return "/"
+}
+
+// para acciones que necesitan sesion: si no hay, regresa a next con un aviso
+func requireUser(w http.ResponseWriter, r *http.Request, next string) (int, bool) {
+	userID, ok := sessionUserID(r)
+	if !ok {
+		redirectWithFlash(w, r, next, "error", "You need to log in first.")
+	}
+	return userID, ok
 }

@@ -21,7 +21,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close(context.Background())
-	loadSession(r, conn, &data)
+	loadSession(w, r, conn, &data)
 
 	// sin ?user= se muestra la caja propia
 	if username == "" && data.LoggedIn {
@@ -80,10 +80,18 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 		        COALESCE(p.total_stats, 0),
 		        e.es_shiny,
 		        COALESCE(CASE WHEN e.es_shiny THEN p.spriteshiny_url ELSE p.sprite_url END, ''),
-		        COALESCE(p.boxsprite_url, '')
+		        COALESCE(p.boxsprite_url, ''),
+		        -- publicacion activa del Pokemon, si tiene
+		        COALESCE(pu.id_publicacion, 0),
+		        COALESCE(pu.tipo::text, ''),
+		        COALESCE(pu.precio, 0),
+		        COALESCE(pw.nombre_poke, ''),
+		        pu.pedido_shiny
 		   FROM pokemon_existencia e
 		   JOIN pokemon p ON p.id_pokemon = e.id_pokemon
 		   JOIN caja c    ON c.id_caja = e.id_caja
+		   LEFT JOIN publicacion pu ON pu.id_existencia = e.id_existencia AND pu.estado = 'activa'
+		   LEFT JOIN pokemon pw     ON pw.id_pokemon = pu.id_poke_pedido
 		  WHERE e.id_usuario = $1
 		  ORDER BY c.numero, e.fecha_obtencion, e.id_existencia`,
 		userID,
@@ -97,10 +105,15 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 
 	for rows.Next() {
 		var p PokeBox
-		if err := rows.Scan(&p.PID, &p.Name, &p.TotalStats, &p.Shiny, &p.SpriteURL, &p.BoxSpriteURL); err != nil {
+		var wantedShiny *bool
+		if err := rows.Scan(&p.PID, &p.Name, &p.TotalStats, &p.Shiny, &p.SpriteURL, &p.BoxSpriteURL,
+			&p.ListingID, &p.ListingType, &p.ListingPrice, &p.ListingWanted, &wantedShiny); err != nil {
 			log.Println("error reading box pokemon:", err)
 			http.Error(w, "error loading the box", http.StatusInternalServerError)
 			return
+		}
+		if p.ListingWanted != "" {
+			p.ListingWanted += shinySuffix(wantedShiny)
 		}
 		data.Box = append(data.Box, p)
 	}
@@ -113,6 +126,19 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 	// los espacios que sobran se pintan vacios
 	if capacity > len(data.Box) {
 		data.EmptySlots = capacity - len(data.Box)
+	}
+
+	// en la caja propia se puede publicar un trade: lista de especies para autocompletar
+	if data.IsOwnProfile {
+		names, err := conn.Query(context.Background(), "SELECT nombre_poke FROM pokemon ORDER BY nombre_poke")
+		if err != nil {
+			log.Println("error loading pokemon names:", err)
+		} else {
+			data.PokemonNames, err = pgx.CollectRows(names, pgx.RowTo[string])
+			if err != nil {
+				log.Println("error reading pokemon names:", err)
+			}
+		}
 	}
 
 	render(w, "profile.html", data)

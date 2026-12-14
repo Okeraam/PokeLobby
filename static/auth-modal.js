@@ -1,9 +1,6 @@
-// Modal de Login/Register. Esto es UNICAMENTE la vista: abre/cierra el
-// modal y cambia entre el formulario de Login y el de Register. El submit
-// de los formularios esta interceptado con preventDefault() para que no
-// navegue a ningun lado; la logica real de autenticacion (validar,
-// mandar la peticion, manejar errores, etc.) la conecta quien haga el
-// backend.
+// Modal de Login/Register: abre/cierra el modal y cambia entre el formulario
+// de Login y el de Register. Los formularios se mandan al servidor (/login y
+// /register); si fallan, la pagina regresa con el modal abierto y el error.
 document.addEventListener("DOMContentLoaded", function () {
     var overlay = document.getElementById("auth-modal-overlay");
     if (!overlay) {
@@ -89,10 +86,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Solo vista: no se manda nada a ningun lado todavia.
-    /*[loginForm, registerForm].forEach(function (form) {
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-        });
-    });*/
+    // Si el servidor regreso un error, el modal ya viene abierto: mostrar el formulario correcto.
+    if (overlay.dataset.open) {
+        openModal(overlay.dataset.open);
+    }
 });
