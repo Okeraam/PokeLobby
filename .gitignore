@@ -34,3 +34,6 @@ db/
 
 # fotos de perfil subidas por los usuarios
 uploads/
+
+# archivos compilados de Python
+__pycache__/
