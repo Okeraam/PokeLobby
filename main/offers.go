@@ -24,20 +24,13 @@ func tradeOfferPageHandler(w http.ResponseWriter, r *http.Request) {
 
 	data := PageData{Title: "PokeLobby - Make an offer"}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-	loadSession(w, r, conn, &data)
+	loadSession(w, r, &data)
 
 	var wantedID int
 	var wantedShiny *bool
 	var ownerID int
 	t := &data.OfferTrade
-	err = conn.QueryRow(
+	err := db.QueryRow(
 		context.Background(),
 		`SELECT id_publicacion, id_existencia, nombre_poke, nombre_poke_pedido, publicador,
 		        es_shiny, COALESCE(sprite, ''), id_poke_pedido, pedido_shiny, id_usuario_publicador
@@ -61,7 +54,7 @@ func tradeOfferPageHandler(w http.ResponseWriter, r *http.Request) {
 	t.Wanted += shinySuffix(wantedShiny)
 
 	// Pokemon propios que cumplen lo que pide el trade y que no se han ofrecido ya
-	rows, err := conn.Query(
+	rows, err := db.Query(
 		context.Background(),
 		`SELECT e.id_existencia, COALESCE(e.apodo, p.nombre_poke), COALESCE(p.total_stats, 0), e.es_shiny,
 		        COALESCE(CASE WHEN e.es_shiny THEN p.spriteshiny_url ELSE p.sprite_url END, '')
@@ -121,17 +114,9 @@ func tradeOfferHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	back := fmt.Sprintf("/trade/offer?id=%d", listingID)
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	// el trigger valida que el trade siga activo, que el Pokemon sea tuyo
 	// y que sea la especie (y shiny) que se pide
-	_, err = conn.Exec(
+	_, err := db.Exec(
 		context.Background(),
 		`INSERT INTO propuesta_intercambio (id_publicacion, id_existencia_ofrecida, id_usuario_ofertante)
 		 VALUES ($1, $2, $3)`,
@@ -154,17 +139,11 @@ func offersHandler(w http.ResponseWriter, r *http.Request) {
 
 	data := PageData{Title: "PokeLobby - Offers"}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-	loadSession(w, r, conn, &data)
+	loadSession(w, r, &data)
 
 	// recibidas: propuestas pendientes a mis trades. User = quien ofrece
-	data.ReceivedOffers, err = loadOffers(conn,
+	var err error
+	data.ReceivedOffers, err = loadOffers(
 		`WHERE pu.id_usuario_publicador = $1 AND pr.estado = 'pendiente'`,
 		"pr.id_usuario_ofertante", userID)
 	if err != nil {
@@ -174,7 +153,7 @@ func offersHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// enviadas: las pendientes y las respondidas en la ultima semana. User = dueño del trade
-	data.SentOffers, err = loadOffers(conn,
+	data.SentOffers, err = loadOffers(
 		`WHERE pr.id_usuario_ofertante = $1
 		   AND (pr.estado = 'pendiente' OR pr.fecha_respuesta > now() - interval '7 days')`,
 		"pu.id_usuario_publicador", userID)
@@ -188,8 +167,8 @@ func offersHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // consulta comun de las dos listas de ofertas
-func loadOffers(conn *pgx.Conn, where, userColumn string, userID int) ([]Offer, error) {
-	rows, err := conn.Query(
+func loadOffers(where, userColumn string, userID int) ([]Offer, error) {
+	rows, err := db.Query(
 		context.Background(),
 		`SELECT pr.id_propuesta, pr.estado::text,
 		        p1.nombre_poke, e1.es_shiny,
@@ -244,22 +223,14 @@ func acceptOfferHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	// la funcion valida que seas el dueño del trade y que todo siga vigente
-	if _, err := conn.Exec(context.Background(), "SELECT aceptar_propuesta($1, $2)", offerID, userID); err != nil {
+	if _, err := db.Exec(context.Background(), "SELECT aceptar_propuesta($1, $2)", offerID, userID); err != nil {
 		redirectWithFlash(w, r, "/offers", "error", userMessage(err))
 		return
 	}
 
 	var received string
-	conn.QueryRow(
+	db.QueryRow(
 		context.Background(),
 		`SELECT p.nombre_poke FROM propuesta_intercambio pr
 		   JOIN pokemon_existencia e ON e.id_existencia = pr.id_existencia_ofrecida
@@ -305,15 +276,7 @@ func answerOffer(w http.ResponseWriter, r *http.Request, query, successMsg strin
 		return
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
-	tag, err := conn.Exec(context.Background(), query, offerID, userID)
+	tag, err := db.Exec(context.Background(), query, offerID, userID)
 	if err != nil {
 		redirectWithFlash(w, r, "/offers", "error", userMessage(err))
 		return

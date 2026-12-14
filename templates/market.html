@@ -46,6 +46,14 @@
                 <input type="hidden" name="next" value="{{$.Path}}">
                 <button type="submit" class="buy-button">Buy</button>
             </form>
+            {{if $.IsAdmin}}
+            <form action="/admin/listing/remove" method="post"
+                onsubmit="return confirm('Remove this listing from the market?');">
+                <input type="hidden" name="id_publicacion" value="{{.ID}}">
+                <input type="hidden" name="next" value="{{$.Path}}">
+                <button type="submit" class="buy-button admin-remove">Remove</button>
+            </form>
+            {{end}}
             {{end}}
         </div>
     </div>

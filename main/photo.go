@@ -104,17 +104,8 @@ func profilePhotoHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		os.Remove(filepath.Join(pfpDir, fileName))
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	var oldPhoto *string
-	err = conn.QueryRow(
+	err = db.QueryRow(
 		context.Background(),
 		`UPDATE usuario u SET pfp_usuario = $1
 		   FROM usuario old

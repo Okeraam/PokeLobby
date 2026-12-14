@@ -2,7 +2,9 @@
 package main
 
 import (
+	"bytes"
 	"html/template"
+	"log"
 	"net/http"
 )
 
@@ -16,6 +18,7 @@ var pageFiles = []string{
 	"dailyshop.html",
 	"tradeoffer.html",
 	"offers.html",
+	"admin.html",
 }
 
 // funciones que se pueden usar dentro de las plantillas
@@ -51,8 +54,14 @@ func render(w http.ResponseWriter, page string, data PageData) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tmpl.ExecuteTemplate(w, "layout.html", data); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+	// primero se dibuja completa en memoria: si la plantilla falla a la mitad,
+	// no se manda media pagina y el error queda en el log
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buf, "layout.html", data); err != nil {
+		log.Printf("error rendering %s: %v", page, err)
+		http.Error(w, "error loading the page", http.StatusInternalServerError)
+		return
 	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	buf.WriteTo(w)
 }

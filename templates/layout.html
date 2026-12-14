@@ -1,6 +1,6 @@
 {{define "layout.html"}}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -141,6 +141,9 @@
     <a href="/dailyshop">Daily Shop</a>
     {{if .LoggedIn}}
     <a href="/offers">Offers{{if .PendingOffers}} <span class="nav-badge">{{.PendingOffers}}</span>{{end}}</a>
+    {{end}}
+    {{if .IsAdmin}}
+    <a href="/admin" class="nav-admin">Admin</a>
     {{end}}
 </nav>
 {{end}}

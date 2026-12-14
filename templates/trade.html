@@ -47,6 +47,14 @@ pokemon, sin precio). Usa el sidebar por defecto del layout.
                 <input type="hidden" name="id" value="{{.ID}}">
                 <button type="submit" class="buy-button">Trade</button>
             </form>
+            {{if $.IsAdmin}}
+            <form action="/admin/listing/remove" method="post"
+                onsubmit="return confirm('Remove this listing from the market?');">
+                <input type="hidden" name="id_publicacion" value="{{.ID}}">
+                <input type="hidden" name="next" value="{{$.Path}}">
+                <button type="submit" class="buy-button admin-remove">Remove</button>
+            </form>
+            {{end}}
             {{end}}
         </div>
     </div>

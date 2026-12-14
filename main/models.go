@@ -33,6 +33,7 @@ type PageData struct {
 	LoggedIn bool
 	Username string
 	Coins    int
+	IsAdmin  bool // ve el panel /admin y puede quitar publicaciones ajenas
 
 	// mensaje de exito o error de la accion anterior
 	FlashKind string // "success" o "error"
@@ -82,6 +83,28 @@ type PageData struct {
 	//pues pa la deili chop gg
 	DailyShop    []ShopItem
 	NextRotation string
+
+	// panel de admin
+	AdminUsers    []AdminUser
+	AdminListings []AdminListing
+}
+
+type AdminUser struct {
+	Name    string
+	Coins   int
+	Pokemon int // cuantos tiene en su caja
+	IsAdmin bool
+}
+
+// publicacion activa (venta o trade) en la lista del panel de admin
+type AdminListing struct {
+	ID     int // id_publicacion
+	Type   string
+	Name   string
+	Shiny  bool
+	Price  int
+	Wanted string
+	Owner  string
 }
 
 type MarketListing struct {

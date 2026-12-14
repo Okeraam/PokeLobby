@@ -4,7 +4,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
 	"math"
 	"net/http"
 	"strconv"
@@ -20,9 +19,9 @@ func formInt(r *http.Request, name string) (int, bool) {
 }
 
 // nombre de la especie de un Pokemon concreto, para los mensajes
-func pokemonNameOf(conn *pgx.Conn, idExistencia int) string {
+func pokemonNameOf(idExistencia int) string {
 	var name string
-	err := conn.QueryRow(
+	err := db.QueryRow(
 		context.Background(),
 		`SELECT p.nombre_poke FROM pokemon_existencia e
 		   JOIN pokemon p ON p.id_pokemon = e.id_pokemon
@@ -56,23 +55,15 @@ func marketBuyHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	var idExistencia int
-	err = conn.QueryRow(context.Background(), "SELECT comprar_publicacion($1, $2)", listingID, userID).Scan(&idExistencia)
+	err := db.QueryRow(context.Background(), "SELECT comprar_publicacion($1, $2)", listingID, userID).Scan(&idExistencia)
 	if err != nil {
 		redirectWithFlash(w, r, next, "error", userMessage(err))
 		return
 	}
 
 	redirectWithFlash(w, r, next, "success",
-		fmt.Sprintf("You bought %s! It's now in your box.", pokemonNameOf(conn, idExistencia)))
+		fmt.Sprintf("You bought %s! It's now in your box.", pokemonNameOf(idExistencia)))
 }
 
 // poner en venta un Pokemon de la caja propia
@@ -103,16 +94,8 @@ func sellHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	// el trigger valida que sea el dueño; el CHECK, que el precio sea > 0
-	_, err = conn.Exec(
+	_, err := db.Exec(
 		context.Background(),
 		`INSERT INTO publicacion (id_existencia, id_usuario_publicador, tipo, precio)
 		 VALUES ($1, $2, 'venta', $3)`,
@@ -124,7 +107,7 @@ func sellHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	redirectWithFlash(w, r, next, "success",
-		fmt.Sprintf("%s is now for sale for %d pc.", pokemonNameOf(conn, idExistencia), price))
+		fmt.Sprintf("%s is now for sale for %d pc.", pokemonNameOf(idExistencia), price))
 }
 
 // publicar un intercambio: se ofrece un Pokemon de la caja a cambio de una especie
@@ -151,17 +134,9 @@ func tradePublishHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	wantedShiny := optShiny(r.FormValue("wanted_shiny")) // nil = da igual
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	var wantedID int
 	var wantedName string
-	err = conn.QueryRow(
+	err := db.QueryRow(
 		context.Background(),
 		"SELECT id_pokemon, nombre_poke FROM pokemon WHERE lower(nombre_poke) = lower($1)",
 		wanted,
@@ -175,7 +150,7 @@ func tradePublishHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = conn.Exec(
+	_, err = db.Exec(
 		context.Background(),
 		`INSERT INTO publicacion (id_existencia, id_usuario_publicador, tipo, id_poke_pedido, pedido_shiny)
 		 VALUES ($1, $2, 'intercambio', $3, $4)`,
@@ -187,7 +162,7 @@ func tradePublishHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	redirectWithFlash(w, r, next, "success",
-		fmt.Sprintf("%s is now up for trade for a %s.", pokemonNameOf(conn, idExistencia), wantedName))
+		fmt.Sprintf("%s is now up for trade for a %s.", pokemonNameOf(idExistencia), wantedName))
 }
 
 // cancelar una publicacion propia (venta o intercambio)
@@ -211,16 +186,8 @@ func cancelListingHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	// las propuestas pendientes se cancelan solas (trigger)
-	tag, err := conn.Exec(
+	tag, err := db.Exec(
 		context.Background(),
 		`UPDATE publicacion SET estado = 'cancelada', fecha_cierre = now()
 		  WHERE id_publicacion = $1 AND id_usuario_publicador = $2 AND estado = 'activa'`,

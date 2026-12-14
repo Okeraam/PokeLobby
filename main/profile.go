@@ -14,14 +14,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 
 	data := PageData{}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-	loadSession(w, r, conn, &data)
+	loadSession(w, r, &data)
 
 	// sin ?user= se muestra la caja propia
 	if username == "" && data.LoggedIn {
@@ -37,7 +30,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 
 	var userID int
 	var pfp *string
-	err = conn.QueryRow(
+	err := db.QueryRow(
 		context.Background(),
 		"SELECT id_usuario, nombre_usuario, pfp_usuario FROM usuario WHERE nombre_usuario = $1",
 		username,
@@ -62,7 +55,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 
 	// cada usuario tiene una sola caja (la Caja 1)
 	var capacity int
-	err = conn.QueryRow(
+	err = db.QueryRow(
 		context.Background(),
 		"SELECT capacidad FROM caja WHERE id_usuario = $1 ORDER BY numero LIMIT 1",
 		userID,
@@ -73,7 +66,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := conn.Query(
+	rows, err := db.Query(
 		context.Background(),
 		`SELECT e.id_existencia,
 		        COALESCE(e.apodo, p.nombre_poke),
@@ -130,7 +123,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 
 	// en la caja propia se puede publicar un trade: lista de especies para autocompletar
 	if data.IsOwnProfile {
-		names, err := conn.Query(context.Background(), "SELECT nombre_poke FROM pokemon ORDER BY nombre_poke")
+		names, err := db.Query(context.Background(), "SELECT nombre_poke FROM pokemon ORDER BY nombre_poke")
 		if err != nil {
 			log.Println("error loading pokemon names:", err)
 		} else {

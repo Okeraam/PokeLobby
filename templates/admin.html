@@ -1,0 +1,112 @@
+{{/*
+Panel de administrador: monedas de los jugadores, generar Pokemon y
+quitar publicaciones del Market y de Trade. Solo lo ven los admins.
+*/}}
+
+{{define "content"}}
+<h2>Admin panel</h2>
+
+<section class="admin-section">
+    <h3>Coins</h3>
+    <form action="/admin/coins" method="post" class="admin-form">
+        <label>Player
+            <input type="text" name="user" list="admin-usernames" placeholder="username">
+        </label>
+        <label>Amount
+            <input type="number" name="amount" required placeholder="500 or -500">
+        </label>
+        <label class="admin-check">
+            <input type="checkbox" name="everyone"> Give to every player
+        </label>
+        <button type="submit" class="buy-button">Apply</button>
+    </form>
+    <p class="admin-hint">A negative amount takes coins away. Every change is saved in the coin history.</p>
+
+    <table class="admin-table">
+        <thead>
+            <tr><th>Player</th><th>Coins</th><th>Pok&eacute;mon</th><th>Quick change</th></tr>
+        </thead>
+        <tbody>
+            {{range .AdminUsers}}
+            <tr>
+                <td>
+                    <a href="/profile?user={{.Name}}">{{.Name}}</a>
+                    {{if .IsAdmin}}<span class="admin-tag">admin</span>{{end}}
+                </td>
+                <td>{{.Coins}} pc</td>
+                <td>{{.Pokemon}}/30</td>
+                <td>
+                    <form action="/admin/coins" method="post" class="admin-inline">
+                        <input type="hidden" name="user" value="{{.Name}}">
+                        <input type="number" name="amount" required placeholder="&plusmn; pc">
+                        <button type="submit" class="buy-button">Apply</button>
+                    </form>
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    <datalist id="admin-usernames">
+        {{range .AdminUsers}}<option value="{{.Name}}">{{end}}
+    </datalist>
+</section>
+
+<section class="admin-section">
+    <h3>Generate Pok&eacute;mon</h3>
+    <form action="/admin/generate" method="post" class="admin-form">
+        <label>Pok&eacute;mon
+            <input type="text" name="pokemon" list="admin-pokemon-names" required placeholder="pikachu">
+        </label>
+        <label>Quantity
+            <input type="number" name="quantity" min="1" max="10" value="1">
+        </label>
+        <label>For player
+            <input type="text" name="user" list="admin-usernames" placeholder="you ({{.Username}})">
+        </label>
+        <label>Sell on the market for
+            <input type="number" name="price" min="1" placeholder="don't list">
+        </label>
+        <label class="admin-check">
+            <input type="checkbox" name="shiny"> Shiny
+        </label>
+        <button type="submit" class="buy-button">Generate</button>
+    </form>
+    <p class="admin-hint">
+        Leave "For player" empty to put them in your own box. Only Pok&eacute;mon in your
+        box can be listed on the market. Every box holds 30 Pok&eacute;mon, yours too.
+    </p>
+    <datalist id="admin-pokemon-names">
+        {{range .PokemonNames}}<option value="{{.}}">{{end}}
+    </datalist>
+</section>
+
+<section class="admin-section">
+    <h3>Active listings</h3>
+    {{if .AdminListings}}
+    <table class="admin-table">
+        <thead>
+            <tr><th>Type</th><th>Pok&eacute;mon</th><th>Price / wants</th><th>Owner</th><th></th></tr>
+        </thead>
+        <tbody>
+            {{range .AdminListings}}
+            <tr>
+                <td>{{if eq .Type "venta"}}Sale{{else}}Trade{{end}}</td>
+                <td>{{.Name}}{{if .Shiny}} &#9733;{{end}}</td>
+                <td>{{if eq .Type "venta"}}{{.Price}} pc{{else}}{{.Wanted}}{{end}}</td>
+                <td><a href="/profile?user={{.Owner}}">{{.Owner}}</a></td>
+                <td>
+                    <form action="/admin/listing/remove" method="post"
+                        onsubmit="return confirm('Remove this listing?');">
+                        <input type="hidden" name="id_publicacion" value="{{.ID}}">
+                        <button type="submit" class="buy-button admin-remove">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <p id="market-empty">There are no active listings.</p>
+    {{end}}
+</section>
+{{end}}

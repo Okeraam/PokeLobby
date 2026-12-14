@@ -21,18 +21,10 @@ func marketHandler(w http.ResponseWriter, r *http.Request) {
 		FilterShiny:    q.Get("shiny"),
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
-	loadSession(w, r, conn, &data)
+	loadSession(w, r, &data)
 
 	// los filtros vacios (o invalidos) llegan como NULL y no filtran nada
-	rows, err := conn.Query(
+	rows, err := db.Query(
 		context.Background(),
 		`SELECT id_publicacion, id_existencia, nombre_poke, precio, publicador, es_shiny, COALESCE(sprite, '')
 		   FROM v_publicaciones_activas
@@ -80,17 +72,9 @@ func tradeHandler(w http.ResponseWriter, r *http.Request) {
 		TradeFilterShiny:  q.Get("shiny"),
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
+	loadSession(w, r, &data)
 
-	loadSession(w, r, conn, &data)
-
-	rows, err := conn.Query(
+	rows, err := db.Query(
 		context.Background(),
 		`SELECT id_publicacion, id_existencia, nombre_poke, nombre_poke_pedido, pedido_shiny,
 		        publicador, es_shiny, COALESCE(sprite, '')

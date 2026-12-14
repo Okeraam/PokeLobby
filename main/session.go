@@ -1,27 +1,43 @@
-// Sesiones en memoria y datos de la barra de arriba.
+// Sesiones (guardadas en la tabla sesion) y datos de la barra de arriba.
 package main
 
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"log"
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
 
-// sesiones en memoria: token de la cookie -> id_usuario.
-// Se pierden si se reinicia el servidor (hay que volver a iniciar sesion).
+const (
+	sessionCookie = "session"
+	sessionTTL    = 30 * 24 * time.Hour
+)
+
+// la tabla sesion es la que manda (sobrevive a reinicios del servidor);
+// este cache evita ir a la base en cada peticion. Llave: hash del token.
+type cachedSession struct {
+	userID  int
+	expires time.Time
+}
+
 var sessions = struct {
 	sync.Mutex
-	users map[string]int
-}{users: map[string]int{}}
+	byHash map[string]cachedSession
+}{byHash: map[string]cachedSession{}}
 
-const sessionCookie = "session"
+// en la base se guarda el SHA-256 del token, nunca el token de la cookie
+func hashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
 
 func startSession(w http.ResponseWriter, userID int) error {
 	b := make([]byte, 32)
@@ -29,15 +45,32 @@ func startSession(w http.ResponseWriter, userID int) error {
 		return err
 	}
 	token := hex.EncodeToString(b)
+	hash := hashToken(token)
+	expires := time.Now().Add(sessionTTL)
+
+	_, err := db.Exec(
+		context.Background(),
+		"INSERT INTO sesion (token_hash, id_usuario, expira) VALUES ($1, $2, $3)",
+		hash, userID, expires,
+	)
+	if err != nil {
+		return err
+	}
+	// de paso se limpian las sesiones vencidas de todos
+	if _, err := db.Exec(context.Background(), "DELETE FROM sesion WHERE expira < now()"); err != nil {
+		log.Println("error deleting expired sessions:", err)
+	}
 
 	sessions.Lock()
-	sessions.users[token] = userID
+	sessions.byHash[hash] = cachedSession{userID: userID, expires: expires}
 	sessions.Unlock()
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     sessionCookie,
 		Value:    token,
 		Path:     "/",
+		Expires:  expires,
+		MaxAge:   int(sessionTTL.Seconds()),
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	})
@@ -46,27 +79,58 @@ func startSession(w http.ResponseWriter, userID int) error {
 
 func sessionUserID(r *http.Request) (int, bool) {
 	cookie, err := r.Cookie(sessionCookie)
-	if err != nil {
+	if err != nil || cookie.Value == "" {
 		return 0, false
 	}
+	hash := hashToken(cookie.Value)
+
 	sessions.Lock()
-	defer sessions.Unlock()
-	userID, ok := sessions.users[cookie.Value]
-	return userID, ok
+	cached, ok := sessions.byHash[hash]
+	if ok && time.Now().After(cached.expires) {
+		delete(sessions.byHash, hash)
+		ok = false
+	}
+	sessions.Unlock()
+	if ok {
+		return cached.userID, true
+	}
+
+	// no esta en el cache (por ejemplo, despues de reiniciar el servidor): se busca en la base
+	err = db.QueryRow(
+		context.Background(),
+		"SELECT id_usuario, expira FROM sesion WHERE token_hash = $1 AND expira > now()",
+		hash,
+	).Scan(&cached.userID, &cached.expires)
+	if err != nil {
+		if err != pgx.ErrNoRows {
+			log.Println("error loading session:", err)
+		}
+		return 0, false
+	}
+
+	sessions.Lock()
+	sessions.byHash[hash] = cached
+	sessions.Unlock()
+	return cached.userID, true
 }
 
 func endSession(w http.ResponseWriter, r *http.Request) {
-	if cookie, err := r.Cookie(sessionCookie); err == nil {
+	if cookie, err := r.Cookie(sessionCookie); err == nil && cookie.Value != "" {
+		hash := hashToken(cookie.Value)
 		sessions.Lock()
-		delete(sessions.users, cookie.Value)
+		delete(sessions.byHash, hash)
 		sessions.Unlock()
+
+		if _, err := db.Exec(context.Background(), "DELETE FROM sesion WHERE token_hash = $1", hash); err != nil {
+			log.Println("error deleting session:", err)
+		}
 	}
 	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1})
 }
 
 // llena los datos de la barra de arriba con el usuario de la sesion
 // y el mensaje pendiente de la accion anterior
-func loadSession(w http.ResponseWriter, r *http.Request, conn *pgx.Conn, data *PageData) {
+func loadSession(w http.ResponseWriter, r *http.Request, data *PageData) {
 	data.Path = r.URL.RequestURI()
 	popFlash(w, r, data)
 
@@ -87,9 +151,9 @@ func loadSession(w http.ResponseWriter, r *http.Request, conn *pgx.Conn, data *P
 	// segundos que faltan para la siguiente recompensa (NULL = nunca ha reclamado).
 	// id_usuario es bigint en la base y la funcion recibe integer, por eso el cast
 	var secondsLeft *int
-	err := conn.QueryRow(
+	err := db.QueryRow(
 		context.Background(),
-		`SELECT nombre_usuario, monedas,
+		`SELECT nombre_usuario, monedas, es_admin,
 		        GREATEST(EXTRACT(EPOCH FROM fn_proxima_recompensa(id_usuario::int) - now()), 0)::int,
 		        -- ofertas pendientes a mis trades, para el aviso del menu
 		        (SELECT count(*) FROM propuesta_intercambio pr
@@ -97,7 +161,7 @@ func loadSession(w http.ResponseWriter, r *http.Request, conn *pgx.Conn, data *P
 		          WHERE pu.id_usuario_publicador = usuario.id_usuario AND pr.estado = 'pendiente')
 		   FROM usuario WHERE id_usuario = $1`,
 		userID,
-	).Scan(&data.Username, &data.Coins, &secondsLeft, &data.PendingOffers)
+	).Scan(&data.Username, &data.Coins, &data.IsAdmin, &secondsLeft, &data.PendingOffers)
 	if err != nil {
 		if err != pgx.ErrNoRows {
 			log.Println("error loading session user:", err)

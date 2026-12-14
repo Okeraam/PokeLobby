@@ -34,6 +34,12 @@ var dbMessages = map[string]string{
 	"Ese no es el Pokémon que se pide":                       "That's not the Pokémon this trade wants.",
 	"El intercambio pide un Pokémon shiny":                   "This trade wants a shiny Pokémon.",
 	"El intercambio pide un Pokémon no shiny":                "This trade wants a non-shiny Pokémon.",
+	"Solo un administrador puede hacer esto":                 "Only an admin can do that.",
+	"La cantidad no puede ser 0":                             "The amount can't be 0.",
+	"Ese jugador no tiene tantas monedas":                    "That player doesn't have that many coins.",
+	"Ese jugador no existe":                                  "That player doesn't exist.",
+	"Ese Pokémon no existe":                                  "That Pokémon doesn't exist.",
+	"La caja de ese jugador está llena":                      "That player's box is full (30 Pokémon max).",
 }
 
 // restricciones unicas / CHECK que pueden saltar al publicar u ofrecer

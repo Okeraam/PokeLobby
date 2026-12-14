@@ -13,19 +13,11 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 		Title: "PokeLobby - DailyShop",
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
-	loadSession(w, r, conn, &data)
+	loadSession(w, r, &data)
 	userID, _ := sessionUserID(r) // 0 si no hay sesion: nada aparece como comprado
 
 	// articulos de la rotacion vigente (es la misma para todos)
-	rows, err := conn.Query(
+	rows, err := db.Query(
 		context.Background(),
 		`SELECT t.id_tienda, p.nombre_poke, t.precio, t.es_shiny,
 		        COALESCE(CASE WHEN t.es_shiny THEN p.spriteshiny_url ELSE p.sprite_url END, ''),
@@ -64,7 +56,7 @@ func dailyHandler(w http.ResponseWriter, r *http.Request) {
 
 	// cuanto falta para que cambie la tienda
 	var secondsLeft int
-	err = conn.QueryRow(
+	err = db.QueryRow(
 		context.Background(),
 		`SELECT EXTRACT(EPOCH FROM fecha_fin - now())::int
 		   FROM rotacion_tienda WHERE now() >= fecha_inicio AND now() < fecha_fin`,
@@ -94,22 +86,14 @@ func shopBuyHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := dbconection()
-	if err != nil {
-		log.Println("error connecting to the db:", err)
-		http.Error(w, "could not connect to the database", http.StatusInternalServerError)
-		return
-	}
-	defer conn.Close(context.Background())
-
 	// la funcion valida stock, limite por usuario, monedas y caja llena
 	var idExistencia int
-	err = conn.QueryRow(context.Background(), "SELECT comprar_tienda($1, $2)", itemID, userID).Scan(&idExistencia)
+	err := db.QueryRow(context.Background(), "SELECT comprar_tienda($1, $2)", itemID, userID).Scan(&idExistencia)
 	if err != nil {
 		redirectWithFlash(w, r, next, "error", userMessage(err))
 		return
 	}
 
 	redirectWithFlash(w, r, next, "success",
-		fmt.Sprintf("You bought %s! It's now in your box.", pokemonNameOf(conn, idExistencia)))
+		fmt.Sprintf("You bought %s! It's now in your box.", pokemonNameOf(idExistencia)))
 }
