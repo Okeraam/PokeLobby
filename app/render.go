@@ -7,7 +7,7 @@ import (
 	"log"
 	"net/http"
 
-	"pokelobby"
+	"pokelobby/web"
 )
 
 var templates = map[string]*template.Template{}
@@ -44,7 +44,7 @@ var templateFuncs = template.FuncMap{
 func init() {
 	for _, page := range pageFiles {
 		tmpl := template.Must(template.New("layout.html").Funcs(templateFuncs).
-			ParseFS(pokelobby.Files, "templates/layout.html", "templates/"+page))
+			ParseFS(web.Files, "templates/layout.html", "templates/"+page))
 		templates[page] = tmpl
 	}
 }

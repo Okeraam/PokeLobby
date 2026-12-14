@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"pokelobby"
+	"pokelobby/web"
 )
 
 var (
@@ -39,9 +39,9 @@ func Close() {
 func routes() http.Handler {
 	mux := http.NewServeMux()
 
-	// CSS, JS e imagenes van dentro del ejecutable (ver embed.go en la raiz)
+	// CSS, JS e imagenes van dentro del ejecutable (ver web/embed.go)
 	for _, dir := range []string{"static", "resources"} {
-		sub, err := fs.Sub(pokelobby.Files, dir)
+		sub, err := fs.Sub(web.Files, dir)
 		if err != nil {
 			log.Fatal(err)
 		}

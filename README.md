@@ -28,7 +28,7 @@ Abre http://localhost:8080. Necesita el `.env` en la raíz con `DB_HOST`, `DB_PO
 app/        todo el código del sitio (handlers, sesiones, base de datos…)
 main/       arranque local (go run ./main)
 api/        entrada para Vercel
-embed.go    mete templates/, static/ y resources/ dentro del ejecutable
+web/        templates/, static/ y resources/ (web/embed.go los mete dentro del ejecutable)
 db/         esquema y migraciones de Supabase
 rotation.py rotación de la Daily Shop (la corre GitHub Actions)
 ```
