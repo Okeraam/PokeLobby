@@ -4,6 +4,7 @@
   "buildCommand": "mkdir -p public && printf 'User-agent: *\\nAllow: /\\n' > public/robots.txt",
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/", "destination": "/api/index?__path=" },
     { "source": "/:path*", "destination": "/api/index?__path=:path*" }
   ]
 }
