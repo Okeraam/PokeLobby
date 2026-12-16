@@ -51,6 +51,10 @@ function pokelobbySelectPokemon(slot) {
         document.getElementById("action-listed").classList.toggle("hidden", listingId === "0");
         document.getElementById("action-new").classList.toggle("hidden", listingId !== "0");
         actions.classList.remove("hidden");
+
+        // datos para la confirmacion de liberar
+        document.getElementById("release-name").textContent = name;
+        document.getElementById("release-listed").classList.toggle("hidden", listingId === "0");
     }
 
     document.getElementById("detail-empty").classList.add("hidden");
@@ -62,3 +66,22 @@ function pokelobbySelectPokemon(slot) {
     }
     slot.classList.add("selected");
 }
+
+// Liberar: el boton abre la confirmacion; "Release" manda el formulario y
+// "Cancel" (method="dialog") solo la cierra.
+document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("btn-release");
+    var dialog = document.getElementById("release-dialog");
+    if (!button || !dialog) {
+        return;
+    }
+    button.addEventListener("click", function () {
+        dialog.showModal();
+    });
+    // click fuera del cuadro: cerrar
+    dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+});

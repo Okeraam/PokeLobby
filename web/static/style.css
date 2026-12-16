@@ -763,6 +763,53 @@ hr {
     width: 140px;
 }
 
+#action-release {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #999999;
+}
+
+.release-button {
+    color: #990000;
+}
+
+/* confirmacion para liberar: misma ventana retro que el login */
+#release-dialog {
+    width: 320px;
+    padding: 0;
+    background-color: #DDDDDD;
+    border: 2px outset #FFFFFF;
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.4);
+    font-family: "Times New Roman", Times, serif;
+}
+
+#release-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.release-body {
+    padding: 14px 16px;
+}
+
+.release-body p {
+    margin: 0 0 10px 0;
+}
+
+.release-warning {
+    color: #990000;
+    font-size: 14px;
+}
+
+.release-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.release-buttons form {
+    margin: 0;
+}
+
 /* ---------- Ofertas ---------- */
 
 .offer-actions {

@@ -85,7 +85,7 @@ func profileHandler(w http.ResponseWriter, r *http.Request) {
 		   JOIN caja c    ON c.id_caja = e.id_caja
 		   LEFT JOIN publicacion pu ON pu.id_existencia = e.id_existencia AND pu.estado = 'activa'
 		   LEFT JOIN pokemon pw     ON pw.id_pokemon = pu.id_poke_pedido
-		  WHERE e.id_usuario = $1
+		  WHERE e.id_usuario = $1 AND NOT e.liberado
 		  ORDER BY c.numero, e.fecha_obtencion, e.id_existencia`,
 		userID,
 	)

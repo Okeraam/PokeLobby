@@ -55,6 +55,7 @@ func routes() http.Handler {
 	mux.HandleFunc("/market/buy", marketBuyHandler)
 	mux.HandleFunc("/market/sell", sellHandler)
 	mux.HandleFunc("/listing/cancel", cancelListingHandler)
+	mux.HandleFunc("/pokemon/release", releaseHandler)
 	mux.HandleFunc("/trade", tradeHandler)
 	mux.HandleFunc("/trade/publish", tradePublishHandler)
 	mux.HandleFunc("/trade/offer", tradeOfferHandler)

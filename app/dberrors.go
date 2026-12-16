@@ -40,6 +40,8 @@ var dbMessages = map[string]string{
 	"Ese jugador no existe":                                  "That player doesn't exist.",
 	"Ese Pokémon no existe":                                  "That Pokémon doesn't exist.",
 	"La caja de ese jugador está llena":                      "That player's box is full (30 Pokémon max).",
+	"Ese Pokémon fue liberado":                               "That Pokémon was released.",
+	"Ese Pokémon ya fue liberado":                            "That Pokémon was already released.",
 }
 
 // restricciones unicas / CHECK que pueden saltar al publicar u ofrecer

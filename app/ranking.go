@@ -19,6 +19,7 @@ WITH valores AS (
          fn_valor_pokemon(p.total_stats, e.es_shiny) AS valor
     FROM pokemon_existencia e
     JOIN pokemon p ON p.id_pokemon = e.id_pokemon
+   WHERE NOT e.liberado
 ),
 totales AS (
   SELECT id_usuario, sum(valor) AS total, count(*) AS cantidad

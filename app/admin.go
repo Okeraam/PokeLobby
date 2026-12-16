@@ -60,7 +60,7 @@ func adminHandler(w http.ResponseWriter, r *http.Request) {
 	users, err := db.Query(
 		context.Background(),
 		`SELECT u.nombre_usuario, u.monedas, u.es_admin,
-		        (SELECT count(*) FROM pokemon_existencia e WHERE e.id_usuario = u.id_usuario)
+		        (SELECT count(*) FROM pokemon_existencia e WHERE e.id_usuario = u.id_usuario AND NOT e.liberado)
 		   FROM usuario u
 		  ORDER BY lower(u.nombre_usuario)`,
 	)

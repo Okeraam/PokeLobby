@@ -61,6 +61,7 @@ func tradeOfferPageHandler(w http.ResponseWriter, r *http.Request) {
 		   FROM pokemon_existencia e
 		   JOIN pokemon p ON p.id_pokemon = e.id_pokemon
 		  WHERE e.id_usuario = $1
+		    AND NOT e.liberado
 		    AND e.id_pokemon = $2
 		    AND ($3::bool IS NULL OR e.es_shiny = $3::bool)
 		    AND NOT EXISTS (SELECT 1 FROM propuesta_intercambio pr

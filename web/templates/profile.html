@@ -103,7 +103,29 @@
             <button type="submit" class="buy-button">Trade</button>
         </form>
     </div>
+    <div id="action-release">
+        <button type="button" class="buy-button release-button" id="btn-release">Release</button>
+    </div>
 </div>
+
+<dialog id="release-dialog" aria-labelledby="release-title">
+    <div class="auth-modal-titlebar">
+        <span id="release-title">Release Pok&eacute;mon</span>
+    </div>
+    <div class="release-body">
+        <p>Release <strong id="release-name"></strong>? It will leave your box and you won't get it back.</p>
+        <p id="release-listed" class="release-warning hidden">Its listing will be cancelled.</p>
+        <div class="release-buttons">
+            <form action="/pokemon/release" method="post">
+                <input type="hidden" name="id_existencia" class="action-pid">
+                <button type="submit" class="buy-button release-button">Release</button>
+            </form>
+            <form method="dialog">
+                <button type="submit" class="buy-button" autofocus>Cancel</button>
+            </form>
+        </div>
+    </div>
+</dialog>
 <datalist id="pokemon-names">
     {{range .PokemonNames}}<option value="{{.}}">{{end}}
 </datalist>
