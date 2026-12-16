@@ -64,6 +64,7 @@ func routes() http.Handler {
 	mux.HandleFunc("/offers/cancel", cancelOfferHandler)
 	mux.HandleFunc("/dailyshop", dailyHandler)
 	mux.HandleFunc("/dailyshop/buy", shopBuyHandler)
+	mux.HandleFunc("/ranking", rankingHandler)
 	mux.HandleFunc("/login", loginHandler)
 	mux.HandleFunc("/register", registerHandler)
 	mux.HandleFunc("/logout", logoutHandler)

@@ -6,6 +6,8 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"pokelobby/web"
 )
@@ -21,10 +23,31 @@ var pageFiles = []string{
 	"tradeoffer.html",
 	"offers.html",
 	"admin.html",
+	"ranking.html",
 }
 
 // funciones que se pueden usar dentro de las plantillas
 var templateFuncs = template.FuncMap{
+	// 12340 -> "12,340"
+	"thousands": func(n int) string {
+		s := strconv.Itoa(n)
+		neg := strings.HasPrefix(s, "-")
+		s = strings.TrimPrefix(s, "-")
+		for i := len(s) - 3; i > 0; i -= 3 {
+			s = s[:i] + "," + s[i:]
+		}
+		if neg {
+			s = "-" + s
+		}
+		return s
+	},
+	// primera letra del nombre, en mayuscula (para quien no tiene foto)
+	"initial": func(name string) string {
+		for _, r := range name {
+			return strings.ToUpper(string(r))
+		}
+		return "?"
+	},
 	// estado de una propuesta (enum de la base) en ingles
 	"offerStatus": func(estado string) string {
 		switch estado {

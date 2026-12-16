@@ -1,0 +1,58 @@
+{{/*
+Ranking de jugadores ordenados por el valor total de su caja. El valor de
+cada Pokemon es el de la formula de la Daily Shop, sin la variacion diaria.
+*/}}
+
+{{define "content"}}
+<h2>Ranking</h2>
+<p class="ranking-intro">
+    Players ranked by the total value of their box. Each Pok&eacute;mon is worth
+    its Daily Shop price (100 to 1,500 pc by stats, &times;2.5 if shiny).
+</p>
+
+{{if .Ranking}}
+<table class="ranking-table">
+    <thead>
+        <tr><th>#</th><th>Player</th><th>Box value</th><th>Pok&eacute;mon</th><th>Most valuable</th></tr>
+    </thead>
+    <tbody>
+        {{range .Ranking}}
+        <tr class="{{if and $.LoggedIn (eq .Name $.Username)}}ranking-me{{end}}{{if eq .Value 0}} ranking-empty{{end}}">
+            <td class="ranking-pos">
+                {{if eq .Value 0}}&ndash;
+                {{else if eq .Rank 1}}<span title="1st">&#129351;</span>
+                {{else if eq .Rank 2}}<span title="2nd">&#129352;</span>
+                {{else if eq .Rank 3}}<span title="3rd">&#129353;</span>
+                {{else}}{{.Rank}}{{end}}
+            </td>
+            <td>
+                <a href="/profile?user={{.Name}}" class="ranking-player">
+                    {{if .PhotoURL}}
+                    <img src="{{.PhotoURL}}" alt="" class="ranking-photo">
+                    {{else}}
+                    <span class="ranking-photo ranking-initial" aria-hidden="true">{{initial .Name}}</span>
+                    {{end}}
+                    {{.Name}}
+                </a>
+            </td>
+            <td class="ranking-value">{{thousands .Value}} pc</td>
+            <td>{{.Pokemon}}/30</td>
+            <td>
+                {{if .BestName}}
+                <span class="ranking-best">
+                    {{if .BestSprite}}<img src="{{.BestSprite}}" alt="">{{end}}
+                    {{.BestName}}{{if .BestShiny}} &#9733;{{end}}
+                    <small>({{thousands .BestValue}} pc)</small>
+                </span>
+                {{else}}
+                <span class="ranking-none">Empty box</span>
+                {{end}}
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{else}}
+<p id="market-empty">There are no players yet.</p>
+{{end}}
+{{end}}

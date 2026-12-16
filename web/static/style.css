@@ -910,3 +910,100 @@ hr {
 .listing-action form + form {
     margin-top: 6px;
 }
+
+/* ---------- Ranking ---------- */
+
+.ranking-intro {
+    max-width: 620px;
+    font-size: 14px;
+    color: #555555;
+    margin: 0 0 14px 0;
+}
+
+.ranking-table {
+    width: 100%;
+    max-width: 620px;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.ranking-table th,
+.ranking-table td {
+    border: 1px solid #999999;
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.ranking-table th {
+    background-color: #DDDDDD;
+}
+
+.ranking-pos {
+    text-align: center !important;
+    font-weight: bold;
+    width: 36px;
+}
+
+.ranking-pos span {
+    font-size: 20px;
+}
+
+.ranking-player {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ranking-photo {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    border: 1px solid #666666;
+    flex-shrink: 0;
+}
+
+.ranking-initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #CCCCCC;
+    color: #333333;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.ranking-value {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.ranking-best {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ranking-best img {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+}
+
+.ranking-best small {
+    color: #555555;
+}
+
+.ranking-none {
+    font-style: italic;
+    color: #777777;
+}
+
+/* fila del jugador con sesion */
+.ranking-me td {
+    background-color: #FFFFCC;
+}
+
+.ranking-empty td {
+    color: #777777;
+}

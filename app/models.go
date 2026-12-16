@@ -84,9 +84,27 @@ type PageData struct {
 	DailyShop    []ShopItem
 	NextRotation string
 
+	// ranking de cajas
+	Ranking []RankingEntry
+
 	// panel de admin
 	AdminUsers    []AdminUser
 	AdminListings []AdminListing
+}
+
+// un jugador en el ranking, con el valor total de su caja
+type RankingEntry struct {
+	Rank     int // los empates comparten puesto
+	Name     string
+	PhotoURL string
+	Value    int // suma del valor de todos sus Pokemon
+	Pokemon  int // cuantos tiene
+
+	// su Pokemon mas valioso
+	BestName   string
+	BestShiny  bool
+	BestSprite string
+	BestValue  int
 }
 
 type AdminUser struct {
